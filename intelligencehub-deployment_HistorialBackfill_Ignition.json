@@ -1,0 +1,552 @@
+{
+  "productInfo" : {
+    "company" : "HighByte",
+    "product" : "IntelligenceHub",
+    "version" : "4.6.0",
+    "build" : "2026.11.6.175",
+    "stage" : "Beta"
+  },
+  "project" : {
+    "version" : 16,
+    "connections" : [ {
+      "name" : "HistorialBackfill_Ignition",
+      "type" : "inductive.ignition",
+      "tags" : [ "HistorialBackfill_Ignition" ],
+      "writes" : {
+        "flattenModeledValues" : false
+      },
+      "writeThrottle" : {
+        "enabled" : false,
+        "maxBatchSizePerTarget" : 1000,
+        "batchDelay" : {
+          "duration" : 20,
+          "units" : "Milliseconds"
+        }
+      },
+      "subscriptions" : { },
+      "storeForward" : {
+        "enabled" : false,
+        "maxEntries" : 100,
+        "waitOnFailureInterval" : {
+          "duration" : 1,
+          "units" : "Seconds"
+        }
+      },
+      "settings" : {
+        "port" : "45280",
+        "connectTimeoutSeconds" : 5,
+        "requestTimeoutMS" : 30000,
+        "compression" : "GZIP",
+        "host" : "localhost",
+        "password" : {
+          "type" : "Encrypted",
+          "value" : {
+            "keyId" : "oIqFVEWyRpXE+1JXkyif8A==",
+            "iv" : "pYZqTRS+NhpXMMp4W1GzHw==",
+            "ciphertext" : "AfUDN30kYfGgGVnq68m6iw=="
+          }
+        }
+      }
+    }, {
+      "name" : "HistorialBackfill_PI",
+      "type" : "osisoft.afsdk",
+      "description" : "This is a Connection to AVEVA PI System.  The purpose of the Connection is to obtain data for starter solution examples and, specifically starter solutions related to PI Asset Framework.  HighByte note: this Connection uses a dedicated agent installed on a demo system EC2.",
+      "tags" : [ "BranchReadToPI", "PIAssetMetadataAndPointChanges", "HistorialBackfill_Ignition" ],
+      "writes" : {
+        "flattenModeledValues" : false
+      },
+      "writeThrottle" : {
+        "enabled" : false,
+        "maxBatchSizePerTarget" : 10,
+        "batchDelay" : {
+          "duration" : 20,
+          "units" : "Milliseconds"
+        }
+      },
+      "subscriptions" : { },
+      "storeForward" : {
+        "enabled" : false,
+        "maxEntries" : 100000,
+        "waitOnFailureInterval" : {
+          "duration" : 1,
+          "units" : "Seconds"
+        }
+      },
+      "settings" : {
+        "connectTimeoutSeconds" : 5,
+        "requestTimeoutMS" : 120000,
+        "compression" : "GZIP",
+        "auth" : {
+          "type" : "credentials",
+          "username" : "osisoft",
+          "password" : {
+            "type" : "Encrypted",
+            "value" : {
+              "keyId" : "oIqFVEWyRpXE+1JXkyif8A==",
+              "iv" : "1ZFPCZr9APXxHhOd6c8A/A==",
+              "ciphertext" : "9xX3VNznbjUKo6m0zew9HA=="
+            }
+          }
+        },
+        "password" : {
+          "type" : "Encrypted",
+          "value" : {
+            "keyId" : "oIqFVEWyRpXE+1JXkyif8A==",
+            "iv" : "KuOf1flvPi/9iWf64rXo0g==",
+            "ciphertext" : "fqY0MkVqzn6k5Mpc+bF61Q=="
+          }
+        },
+        "host" : "localhost",
+        "port" : "45290"
+      }
+    } ],
+    "conditions" : [ ],
+    "inputs" : [ {
+      "name" : "Sample_Tags",
+      "connection" : "HistorialBackfill_Ignition",
+      "type" : "inductive.ignition",
+      "qualifier" : {
+        "type" : "path",
+        "tagAddress" : "[Sample_Tags]",
+        "includeMetadata" : true
+      },
+      "cacheLifetime" : {
+        "enabled" : false
+      },
+      "template" : {
+        "type" : "Off"
+      },
+      "referenceMap" : [ ],
+      "parameters" : {
+        "type" : "EmptyParameters"
+      }
+    }, {
+      "name" : "Sample_Tags_Historian",
+      "connection" : "HistorialBackfill_Ignition",
+      "type" : "inductive.ignition",
+      "qualifier" : {
+        "type" : "history",
+        "includeMetadata" : false,
+        "queryType" : "Raw",
+        "tagAddresses" : [ "[Sample_Tags]" ],
+        "aggregate" : "Average",
+        "interval" : {
+          "duration" : 1,
+          "units" : "Hours"
+        },
+        "startTime" : "{{this.StartTime}}",
+        "endTime" : "{{this.EndTime}}"
+      },
+      "cacheLifetime" : {
+        "enabled" : false
+      },
+      "template" : {
+        "type" : "Off"
+      },
+      "referenceMap" : [ ],
+      "parameters" : {
+        "type" : "inline",
+        "model" : {
+          "name" : "params",
+          "tags" : [ ],
+          "attributes" : [ {
+            "attributeType" : "Internal",
+            "name" : "StartTime",
+            "nullable" : false,
+            "required" : false,
+            "array" : false,
+            "defaultValue" : "2026-12-01T14:00:00.000Z",
+            "internalType" : {
+              "variant" : "String"
+            }
+          }, {
+            "attributeType" : "Internal",
+            "name" : "EndTime",
+            "nullable" : false,
+            "required" : false,
+            "array" : false,
+            "defaultValue" : "2026-12-01T14:05:00.000Z",
+            "internalType" : {
+              "variant" : "String"
+            }
+          } ],
+          "modelVersion" : ""
+        }
+      }
+    }, {
+      "name" : "Sample_UDTs",
+      "connection" : "HistorialBackfill_Ignition",
+      "type" : "inductive.ignition",
+      "qualifier" : {
+        "type" : "udt",
+        "tagAddress" : "[Sample_Tags]",
+        "includeMetadata" : true
+      },
+      "cacheLifetime" : {
+        "enabled" : false
+      },
+      "template" : {
+        "type" : "Off"
+      },
+      "referenceMap" : [ ],
+      "parameters" : {
+        "type" : "EmptyParameters"
+      }
+    } ],
+    "outputs" : [ {
+      "name" : "Output",
+      "connection" : "HistorialBackfill_PI",
+      "type" : "osisoft.afsdk",
+      "qualifier" : {
+        "type" : "point",
+        "breakupArrays" : false,
+        "options" : {
+          "updateOption" : "Insert",
+          "path" : "Glen",
+          "create" : true
+        }
+      }
+    } ],
+    "modeling" : {
+      "models" : [ ],
+      "instances" : [ ]
+    },
+    "pipelines" : [ {
+      "name" : "HistorialBackfillIgnitionToPI",
+      "description" : "This Pipeline executes many times to index through a time period of historical value changes.  The Pipeline obtains data from Ignition Historian and models the data to match the format needed for PI.    Once formatted, the data is sent to PI in a single array of tag values.   The dates for the time period and the index interval time are stored in JavaScript Stages that must be edited.  A date is also stored as a State Variable that must be deleted to reset the Pipeline. ",
+      "tags" : [ "HistorialBackfill_Ignition" ],
+      "inputStages" : [ "GetSetStartTime" ],
+      "stages" : [ {
+        "name" : "ReadIgnitionValues",
+        "display" : {
+          "position" : {
+            "x" : 2040,
+            "y" : 0
+          }
+        },
+        "description" : "Reads historical tag value changes from Ignition Historian using parameterized start and end times from event metadata.",
+        "config" : {
+          "type" : ".ReadConfig",
+          "failureOutputs" : [ ],
+          "reference" : {
+            "type" : "Input",
+            "name" : "Sample_Tags_Historian",
+            "path" : "",
+            "params" : {
+              "EndTime" : "{{event.metadata.EndTime}}",
+              "StartTime" : "{{event.metadata.StartTime}}"
+            },
+            "connectionName" : "HistorialBackfill_Ignition"
+          },
+          "handleGoodNoData" : true,
+          "goodNoDataOutputs" : [ ]
+        },
+        "outputs" : [ "RemoveEmptyChildArrays" ]
+      }, {
+        "name" : "RemoveParent",
+        "display" : {
+          "position" : {
+            "x" : 5490,
+            "y" : -120
+          }
+        },
+        "description" : "Flattens the structured array by removing the parent wrapper object and exposing child elements directly.",
+        "config" : {
+          "type" : ".JSONataTransformConfig",
+          "transformExpression" : "event.value.*"
+        },
+        "outputs" : [ "PIOutput" ]
+      }, {
+        "name" : "CheckEndTimeLTCurrentTime",
+        "display" : {
+          "position" : {
+            "x" : 1590,
+            "y" : 0
+          }
+        },
+        "description" : "Routes to continue processing if the calculated end time is earlier than the current time, otherwise terminates to prevent future-dated queries.",
+        "config" : {
+          "type" : ".SwitchConfig",
+          "switchCases" : [ {
+            "expression" : "return Boolean(new Date(event.metadata.EndTime) < new Date(event.metadata.CurrentTime))",
+            "outputs" : [ "ReadIgnitionValues" ],
+            "description" : "Value Is True"
+          }, {
+            "expression" : "return true",
+            "outputs" : [ ],
+            "description" : "Default"
+          } ]
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "CalcEndTime",
+        "display" : {
+          "position" : {
+            "x" : 1140,
+            "y" : 0
+          }
+        },
+        "description" : "Calculates the end time for the current batch by adding a 10-minute interval to the start time and stores it in event metadata.",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "// intervalSeconds (10 minutes)\r\nlet intervalSeconds = 10*60;\r\n\r\n// intervalMilliseconds\r\nlet intervalMilliseconds = intervalSeconds * 1000;\r\n\r\n// set startTime\r\nlet startTime = new Date(event.metadata.StartTime);\r\n\r\n// set endTime\r\nlet endTime = new Date();\r\nendTime.setTime(startTime.getTime() + intervalMilliseconds);\r\n\r\n// set endTime as metadata\r\nstage.setMetadata(\"EndTime\", endTime.toISOString());\r\n\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "CheckEndTimeLTCurrentTime" ]
+      }, {
+        "name" : "PIOutput",
+        "display" : {
+          "position" : {
+            "x" : 5940,
+            "y" : -120
+          }
+        },
+        "description" : "Writes the formatted tag value array to the PI Data Archive connection output.",
+        "config" : {
+          "type" : ".WriteConfig",
+          "failureOutputs" : [ ],
+          "references" : [ "{{Connection.PI.Output}}" ],
+          "eventPath" : "",
+          "writeReturn" : "ignore"
+        },
+        "outputs" : [ "SetNextRunStartTime" ]
+      }, {
+        "name" : "ObjectToArray",
+        "display" : {
+          "position" : {
+            "x" : 3390,
+            "y" : -120
+          }
+        },
+        "description" : "Converts the object structure into an array of key-value pairs for iteration.",
+        "config" : {
+          "type" : ".JSONataTransformConfig",
+          "transformExpression" : "$spread(event.value)"
+        },
+        "outputs" : [ "ForEach" ]
+      }, {
+        "name" : "SetCurrentTime",
+        "display" : {
+          "position" : {
+            "x" : 690,
+            "y" : 0
+          }
+        },
+        "description" : "Captures the current timestamp and stores it in event metadata for time-boundary validation.",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "stage.setMetadata(\"CurrentTime\", new Date());\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "CalcEndTime" ]
+      }, {
+        "name" : "ForEach",
+        "display" : {
+          "position" : {
+            "x" : 3840,
+            "y" : -270
+          },
+          "size" : {
+            "width" : 1500,
+            "height" : 390
+          },
+          "metadata" : { }
+        },
+        "description" : "Iterates over each tag in the array and formats individual tag values for PI ingestion.",
+        "config" : {
+          "type" : ".ForEachLoopConfig",
+          "failureOutputs" : [ ],
+          "loopOutputs" : [ "PIFormat" ],
+          "stageTimeout" : {
+            "duration" : 30,
+            "units" : "Seconds"
+          }
+        },
+        "outputs" : [ "RemoveParent" ]
+      }, {
+        "name" : "RemoveEmptyChildArrays",
+        "display" : {
+          "position" : {
+            "x" : 2490,
+            "y" : 0
+          }
+        },
+        "description" : "Filters out any empty child arrays from the event value to prevent processing null or empty datasets.",
+        "config" : {
+          "type" : ".JSONataTransformConfig",
+          "transformExpression" : "$sift(event.value, function($v) {\r\n  $not($type($v) = \"array\" and $count($v) = 0)\r\n})"
+        },
+        "outputs" : [ "CheckForNotEmpty" ]
+      }, {
+        "name" : "GetSetStartTime",
+        "display" : {
+          "position" : {
+            "x" : 240,
+            "y" : 0
+          }
+        },
+        "description" : "Retrieves the start time from pipeline state or initializes it to a default value, then stores it in event metadata.",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "// set initial for start time\r\nlet initialStartTime = new Date('2026-12-01T14:00:00.000Z');\r\n// read NextRunStartTime as the state value if it exists or initialStartTime if it does not exist.\r\nlet startTime = new Date(state.pipeline.get(\"NextRunStartTime\", initialStartTime));\r\n// set startTime metadata\r\nstage.setMetadata(\"StartTime\", startTime.toISOString());\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "SetCurrentTime" ]
+      }, {
+        "name" : "SetNextRunStartTime",
+        "display" : {
+          "position" : {
+            "x" : 6390,
+            "y" : 0
+          }
+        },
+        "description" : "Persists the end time of the current batch as the start time for the next pipeline execution in pipeline state.",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "// set NextRunStartTime pipeline state based on EndTime.\r\nstate.pipeline.set(\"NextRunStartTime\", event.metadata.EndTime);\r\n\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "CheckForNotEmpty",
+        "display" : {
+          "position" : {
+            "x" : 2940,
+            "y" : 0
+          }
+        },
+        "description" : "Routes to data processing if the event contains tag data, otherwise skips directly to updating state for the next batch.",
+        "config" : {
+          "type" : ".SwitchConfig",
+          "switchCases" : [ {
+            "expression" : "return Boolean(Object.keys(event.value).length > 0)",
+            "outputs" : [ "ObjectToArray" ],
+            "description" : "NotEmpty"
+          }, {
+            "expression" : "return true",
+            "outputs" : [ "SetNextRunStartTime" ],
+            "description" : "Default"
+          } ]
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "Return",
+        "display" : {
+          "position" : {
+            "x" : 1050,
+            "y" : 150
+          },
+          "metadata" : {
+            "parent" : "ForEach"
+          }
+        },
+        "description" : "Returns the formatted tag value from the loop iteration to the parent ForEach stage.",
+        "config" : {
+          "type" : ".ReturnConfig"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "AddParent",
+        "display" : {
+          "position" : {
+            "x" : 600,
+            "y" : 150
+          },
+          "metadata" : {
+            "parent" : "ForEach"
+          }
+        },
+        "description" : "Wraps the formatted tag data in a parent PIFormat object to maintain expected structure.",
+        "config" : {
+          "type" : ".JSONataTransformConfig",
+          "transformExpression" : "{\r\n    \"PIFormat\": event.value\r\n}"
+        },
+        "outputs" : [ "Return" ]
+      }, {
+        "name" : "PIFormat",
+        "display" : {
+          "position" : {
+            "x" : 150,
+            "y" : 150
+          },
+          "metadata" : {
+            "parent" : "ForEach"
+          }
+        },
+        "description" : "Transforms Ignition tag structure into PI-compatible format by extracting tag name, value, and timestamp fields.",
+        "config" : {
+          "type" : ".JSONataTransformConfig",
+          "transformExpression" : "(\r\n  $key := $keys(event.value)[0];\r\n  $name := $replace($replace($replace($key, \"[\", \"\"), \"]\", \".\"), \"/\", \".\");\r\n  $lookup(event.value, $key).{ $name: value, \"_timestamp\": time }[]\r\n)"
+        },
+        "outputs" : [ "AddParent" ]
+      } ],
+      "trackActivity" : true,
+      "queueSize" : 10000,
+      "triggers" : [ {
+        "name" : "PolledTrigger",
+        "display" : {
+          "position" : {
+            "x" : -450,
+            "y" : 0
+          }
+        },
+        "description" : "Triggers pipeline execution on a continuous interval, initiating the next batch immediately after the previous completes.",
+        "config" : {
+          "type" : ".TriggerPolled",
+          "enabled" : false,
+          "interval" : {
+            "duration" : 5,
+            "units" : "Minutes"
+          },
+          "mode" : "interval"
+        }
+      } ],
+      "errorHandler" : {
+        "type" : "default"
+      }
+    } ],
+    "tags" : [ {
+      "name" : "HistorialBackfill_Ignition"
+    } ],
+    "functions" : [ ],
+    "namespace" : [ ],
+    "lookupMap" : [ ],
+    "servers" : {
+      "i3x" : {
+        "historyReadPipeline" : {
+          "type" : "Empty"
+        },
+        "writePipeline" : {
+          "type" : "Empty"
+        }
+      },
+      "mcp" : {
+        "tools" : [ ]
+      },
+      "rest" : {
+        "endpoints" : [ ]
+      }
+    }
+  },
+  "network" : {
+    "version" : 0,
+    "groups" : [ {
+      "name" : "r6r7",
+      "token" : "5NxhJXaoyEKSrw6v8BQftDlfjxygCkiw"
+    } ],
+    "hubs" : [ {
+      "name" : "r6",
+      "clientId" : "90235ef5-cfef-4173-bd50-ed73ae0f2a34",
+      "networkGroup" : "r6r7"
+    } ]
+  },
+  "remoteConfig" : {
+    "remoteUrl" : "",
+    "token" : "",
+    "clientId" : "f2eba9c2-c76e-4a35-a630-792551bbb071",
+    "name" : "",
+    "features" : {
+      "centralConfig" : true,
+      "centralData" : false
+    },
+    "requestTimeoutSeconds" : 5,
+    "heartbeatIntervalSeconds" : 10
+  },
+  "identityProviders" : { }
+}
