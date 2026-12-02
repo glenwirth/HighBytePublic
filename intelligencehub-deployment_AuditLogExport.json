@@ -1,0 +1,407 @@
+{
+  "productInfo" : {
+    "company" : "HighByte",
+    "product" : "IntelligenceHub",
+    "version" : "4.5.7",
+    "build" : "2026.11.20.1",
+    "stage" : "Release"
+  },
+  "project" : {
+    "version" : 15,
+    "connections" : [ {
+      "name" : "AuditLogCSV",
+      "uri" : "file.csv://AuditLogCSV",
+      "tags" : [ "AuditLogExport" ],
+      "writes" : {
+        "flattenModeledValues" : false
+      },
+      "writeThrottle" : {
+        "enabled" : false,
+        "maxBatchSizePerTarget" : 1000,
+        "batchDelay" : {
+          "duration" : 20,
+          "units" : "Milliseconds"
+        }
+      },
+      "subscriptions" : { },
+      "storeForward" : {
+        "enabled" : false,
+        "maxEntries" : 100,
+        "waitOnFailureInterval" : {
+          "duration" : 1,
+          "units" : "Seconds"
+        }
+      },
+      "settings" : {
+        "directory" : "../appData"
+      }
+    }, {
+      "name" : "AuditLogDB",
+      "uri" : "jdbc.sqlite://AuditLog",
+      "tags" : [ "AuditLogExport" ],
+      "writes" : {
+        "flattenModeledValues" : false
+      },
+      "writeThrottle" : {
+        "enabled" : false,
+        "maxBatchSizePerTarget" : 1000,
+        "batchDelay" : {
+          "duration" : 20,
+          "units" : "Milliseconds"
+        }
+      },
+      "subscriptions" : { },
+      "storeForward" : {
+        "enabled" : false,
+        "maxEntries" : 100,
+        "waitOnFailureInterval" : {
+          "duration" : 1,
+          "units" : "Seconds"
+        }
+      },
+      "settings" : {
+        "strategy" : {
+          "type" : "default"
+        },
+        "database" : "../appData/intelligencehub-audit.db"
+      }
+    } ],
+    "conditions" : [ ],
+    "inputs" : [ {
+      "name" : "Events",
+      "connection" : "AuditLogDB",
+      "type" : "jdbc.sqlite",
+      "qualifier" : {
+        "query" : "select * from event_logs where TIME > {{this.LastTime}} order by TIME",
+        "index" : {
+          "enabled" : false
+        }
+      },
+      "cacheLifetime" : {
+        "enabled" : false
+      },
+      "template" : {
+        "type" : "Off"
+      },
+      "referenceMap" : [ ],
+      "parameters" : {
+        "type" : "inline",
+        "model" : {
+          "name" : "params",
+          "tags" : [ ],
+          "attributes" : [ {
+            "attributeType" : "Internal",
+            "name" : "LastTime",
+            "nullable" : false,
+            "required" : false,
+            "array" : false,
+            "defaultValue" : 0,
+            "internalType" : {
+              "variant" : "String"
+            }
+          } ],
+          "modelVersion" : ""
+        }
+      }
+    } ],
+    "outputs" : [ {
+      "name" : "Output",
+      "connection" : "AuditLogCSV",
+      "type" : "file.csv",
+      "qualifier" : {
+        "breakupArrays" : false,
+        "fileName" : "auditLog.csv",
+        "create" : true,
+        "delimiter" : ""
+      }
+    } ],
+    "modeling" : {
+      "models" : [ {
+        "name" : "AuditLog",
+        "tags" : [ "AuditLogExport" ],
+        "attributes" : [ {
+          "attributeType" : "Internal",
+          "name" : "DATE",
+          "nullable" : false,
+          "required" : false,
+          "array" : false,
+          "internalType" : {
+            "variant" : "DateTime"
+          }
+        }, {
+          "attributeType" : "Internal",
+          "name" : "TIME",
+          "nullable" : false,
+          "required" : false,
+          "array" : false,
+          "internalType" : {
+            "variant" : "Any"
+          }
+        }, {
+          "attributeType" : "Internal",
+          "name" : "LEVEL",
+          "nullable" : false,
+          "required" : false,
+          "array" : false,
+          "internalType" : {
+            "variant" : "Any"
+          }
+        }, {
+          "attributeType" : "Internal",
+          "name" : "SOURCE",
+          "nullable" : false,
+          "required" : false,
+          "array" : false,
+          "internalType" : {
+            "variant" : "Any"
+          }
+        }, {
+          "attributeType" : "Internal",
+          "name" : "MESSAGE",
+          "nullable" : false,
+          "required" : false,
+          "array" : false,
+          "internalType" : {
+            "variant" : "Any"
+          }
+        }, {
+          "attributeType" : "Internal",
+          "name" : "USER",
+          "nullable" : false,
+          "required" : false,
+          "array" : false,
+          "internalType" : {
+            "variant" : "Any"
+          }
+        }, {
+          "attributeType" : "Internal",
+          "name" : "BEFORESTATE",
+          "nullable" : false,
+          "required" : false,
+          "array" : false,
+          "internalType" : {
+            "variant" : "Any"
+          }
+        }, {
+          "attributeType" : "Internal",
+          "name" : "AFTERSTATE",
+          "nullable" : false,
+          "required" : false,
+          "array" : false,
+          "internalType" : {
+            "variant" : "Any"
+          }
+        } ],
+        "modelVersion" : ""
+      } ],
+      "instances" : [ ]
+    },
+    "pipelines" : [ {
+      "name" : "AuditLogExport",
+      "tags" : [ "AuditLogExport" ],
+      "inputStages" : [ "GetLastTime" ],
+      "stages" : [ {
+        "name" : "WriteAuditLog",
+        "display" : {
+          "position" : {
+            "x" : 1590,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".WriteConfig",
+          "failureOutputs" : [ ],
+          "references" : [ "{{Connection.AuditLogCSV.Output}}" ],
+          "eventPath" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "SetLastTime" ]
+      }, {
+        "name" : "Model",
+        "display" : {
+          "position" : {
+            "x" : 1140,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ModelConfig",
+          "model" : "AuditLog",
+          "objectName" : "",
+          "initExpression" : "",
+          "attributes" : [ {
+            "name" : "DATE",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.value[0].TIME"
+            }
+          }, {
+            "name" : "TIME",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.value[0].TIME"
+            }
+          }, {
+            "name" : "LEVEL",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.value[0].LEVEL"
+            }
+          }, {
+            "name" : "SOURCE",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.value[0].SOURCE"
+            }
+          }, {
+            "name" : "MESSAGE",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.value[0].MESSAGE"
+            }
+          }, {
+            "name" : "USER",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.value[0].USER"
+            }
+          }, {
+            "name" : "BEFORESTATE",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.value[0].BEFORESTATE"
+            }
+          }, {
+            "name" : "AFTERSTATE",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.value[0].AFTERSTATE"
+            }
+          } ],
+          "expandArray" : true
+        },
+        "outputs" : [ "WriteAuditLog" ]
+      }, {
+        "name" : "GetLastTime",
+        "display" : {
+          "position" : {
+            "x" : 240,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "// get last time\r\nstage.setMetadata(\"LastTime\", state.pipeline.get(\"LastTime\", 0));\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "ReadAuditDB" ]
+      }, {
+        "name" : "SetLastTime",
+        "display" : {
+          "position" : {
+            "x" : 2040,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "// set LastTime\r\nstate.pipeline.set(\"LastTime\", event.value[event.value.length-1].TIME);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "ReadAuditDB",
+        "display" : {
+          "position" : {
+            "x" : 690,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReadConfig",
+          "failureOutputs" : [ ],
+          "reference" : {
+            "type" : "Input",
+            "name" : "Events",
+            "path" : "",
+            "params" : {
+              "LastTime" : "{{event.metadata.LastTime}}"
+            },
+            "connectionName" : "AuditLogDB"
+          },
+          "handleGoodNoData" : false,
+          "goodNoDataOutputs" : [ ]
+        },
+        "outputs" : [ "Model" ]
+      } ],
+      "trackActivity" : false,
+      "queueSize" : 10000,
+      "triggers" : [ {
+        "name" : "PolledTrigger",
+        "display" : {
+          "position" : {
+            "x" : -450,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".TriggerPolled",
+          "enabled" : true,
+          "interval" : {
+            "duration" : 1,
+            "units" : "Minutes"
+          },
+          "mode" : "interval"
+        }
+      } ],
+      "errorHandler" : {
+        "type" : "default"
+      }
+    } ],
+    "tags" : [ {
+      "name" : "AuditLogExport"
+    } ],
+    "functions" : [ ],
+    "namespace" : [ ],
+    "lookupMap" : [ ],
+    "servers" : {
+      "i3x" : {
+        "historyReadPipeline" : {
+          "type" : "Empty"
+        },
+        "writePipeline" : {
+          "type" : "Empty"
+        }
+      }
+    }
+  },
+  "network" : {
+    "version" : 0,
+    "groups" : [ {
+      "name" : "r6r7",
+      "token" : "5NxhJXaoyEKSrw6v8BQftDlfjxygCkiw"
+    } ],
+    "hubs" : [ {
+      "name" : "r6",
+      "clientId" : "90235ef5-cfef-4173-bd50-ed73ae0f2a34",
+      "networkGroup" : "r6r7"
+    } ]
+  },
+  "remoteConfig" : {
+    "remoteUrl" : "",
+    "token" : "",
+    "clientId" : "f2eba9c2-c76e-4a35-a630-792551bbb071",
+    "name" : "",
+    "features" : {
+      "centralConfig" : true,
+      "centralData" : false
+    },
+    "requestTimeoutSeconds" : 5,
+    "heartbeatIntervalSeconds" : 10
+  },
+  "identityProviders" : { }
+}
