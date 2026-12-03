@@ -528,23 +528,7 @@
       },
       "referenceMap" : [ ],
       "parameters" : {
-        "type" : "inline",
-        "model" : {
-          "name" : "params",
-          "tags" : [ ],
-          "attributes" : [ {
-            "attributeType" : "Internal",
-            "name" : "PipelineName",
-            "nullable" : false,
-            "required" : false,
-            "array" : false,
-            "defaultValue" : "\"\"",
-            "internalType" : {
-              "variant" : "String"
-            }
-          } ],
-          "modelVersion" : ""
-        }
+        "type" : "EmptyParameters"
       }
     }, {
       "name" : "SelectAssetMetadataWithPoints",
