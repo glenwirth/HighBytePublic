@@ -2495,7 +2495,7 @@
         },
         "outputs" : [ "ReturnAssetSubpipelineCurrentValues" ]
       } ],
-      "trackActivity" : true,
+      "trackActivity" : false,
       "queueSize" : 10000,
       "triggers" : [ {
         "name" : "PolledTrigger",
@@ -2753,7 +2753,7 @@
         },
         "outputs" : [ ]
       } ],
-      "trackActivity" : true,
+      "trackActivity" : false,
       "queueSize" : 10000,
       "triggers" : [ {
         "name" : "CallableTrigger",
@@ -4453,7 +4453,7 @@
         },
         "outputs" : [ "ReadParquet" ]
       } ],
-      "trackActivity" : true,
+      "trackActivity" : false,
       "queueSize" : 10000,
       "triggers" : [ {
         "name" : "PolledTrigger",
@@ -4952,7 +4952,7 @@
         },
         "outputs" : [ ]
       } ],
-      "trackActivity" : true,
+      "trackActivity" : false,
       "queueSize" : 10000,
       "triggers" : [ {
         "name" : "PolledTrigger",
