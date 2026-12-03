@@ -432,7 +432,7 @@
       "connection" : "Databricks_SQL",
       "type" : "jdbc.databricks",
       "qualifier" : {
-        "query" : "CREATE TABLE workspace.default.pointchanges (\n  valueNumber DOUBLE,\n  pointID     INT,\n  pointName   STRING,\n  valueOther  STRING,\n  time        TIMESTAMP,\n  quality     STRING\n)\nUSING DELTA\nTBLPROPERTIES (\n  'delta.enableDeletionVectors' = 'true',\n  'delta.enableRowTracking'     = 'true',\n  'delta.parquet.compression.codec' = 'zstd',\n  'delta.checkpoint.writeStatsAsStruct' = 'true',\n  'delta.checkpoint.writeStatsAsJson'   = 'false'\n);"
+        "query" : "CREATE TABLE workspace.default.pointchanges (\n  valueNumber DOUBLE,\n  pointID     INT,\n  pointName   STRING,\n  valueOther  STRING,\n  time        TIMESTAMP,\n  quality     STRING\n)\nUSING DELTA"
       },
       "cacheLifetime" : {
         "enabled" : false
@@ -4453,7 +4453,7 @@
         },
         "outputs" : [ "ReadParquet" ]
       } ],
-      "trackActivity" : false,
+      "trackActivity" : true,
       "queueSize" : 10000,
       "triggers" : [ {
         "name" : "PolledTrigger",
@@ -4466,10 +4466,10 @@
         "description" : "",
         "config" : {
           "type" : ".TriggerPolled",
-          "enabled" : false,
+          "enabled" : true,
           "interval" : {
-            "duration" : 15,
-            "units" : "Seconds"
+            "duration" : 1,
+            "units" : "Minutes"
           },
           "mode" : "interval"
         }
@@ -4965,9 +4965,9 @@
         "description" : "",
         "config" : {
           "type" : ".TriggerPolled",
-          "enabled" : false,
+          "enabled" : true,
           "interval" : {
-            "duration" : 1,
+            "duration" : 5,
             "units" : "Minutes"
           },
           "mode" : "interval"
