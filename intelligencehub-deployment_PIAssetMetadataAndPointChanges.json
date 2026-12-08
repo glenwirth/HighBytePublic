@@ -291,7 +291,7 @@
             "nullable" : false,
             "required" : false,
             "array" : false,
-            "defaultValue" : "100",
+            "defaultValue" : "10000",
             "internalType" : {
               "variant" : "String"
             }
@@ -485,11 +485,10 @@
       }
     }, {
       "name" : "MissedPointChanges",
-      "description" : "",
       "connection" : "Databricks_SQL",
       "type" : "jdbc.databricks",
       "qualifier" : {
-        "query" : "Select * from MissedPointChanges order by _id",
+        "query" : "Select * from MissedPointChanges",
         "index" : {
           "indexName" : "",
           "enabled" : false,
@@ -621,11 +620,33 @@
       }
     }, {
       "name" : "TruncateMissedPointChanges",
-      "description" : "",
       "connection" : "Databricks_SQL",
       "type" : "jdbc.databricks",
       "qualifier" : {
-        "query" : "Truncate Table MissedPointChanges;",
+        "query" : "Truncate Table workspace.default.missedpointchanges;",
+        "index" : {
+          "indexName" : "",
+          "enabled" : false,
+          "indexValue" : ""
+        },
+        "type" : "query"
+      },
+      "cacheLifetime" : {
+        "enabled" : false
+      },
+      "template" : {
+        "type" : "Off"
+      },
+      "referenceMap" : [ ],
+      "parameters" : {
+        "type" : "EmptyParameters"
+      }
+    }, {
+      "name" : "TruncatePointChanges",
+      "connection" : "Databricks_SQL",
+      "type" : "jdbc.databricks",
+      "qualifier" : {
+        "query" : "Truncate Table workspace.default.pointchanges;",
         "index" : {
           "indexName" : "",
           "enabled" : false,
@@ -1447,6 +1468,35 @@
       },
       "cacheLifetime" : {
         "enabled" : false
+      },
+      "template" : {
+        "type" : "Off"
+      },
+      "referenceMap" : [ ],
+      "parameters" : {
+        "type" : "EmptyParameters"
+      }
+    }, {
+      "name" : "AllPoints",
+      "connection" : "PI",
+      "type" : "osisoft.afsdk",
+      "qualifier" : {
+        "type" : "pointbrowse",
+        "options" : {
+          "get" : "currentValue",
+          "includeMetaData" : false,
+          "includeChildren" : true,
+          "query" : "*",
+          "index" : false,
+          "indexWindow" : ""
+        }
+      },
+      "cacheLifetime" : {
+        "enabled" : true,
+        "interval" : {
+          "duration" : 1,
+          "units" : "Hours"
+        }
       },
       "template" : {
         "type" : "Off"
@@ -2814,14 +2864,14 @@
         "name" : "SetDatabaseAndTopAssetName",
         "display" : {
           "position" : {
-            "x" : 240,
-            "y" : 0
+            "x" : 241,
+            "y" : -1
           }
         },
         "description" : "",
         "config" : {
           "type" : ".JavaScriptTransformConfig",
-          "transformExpression" : "stage.setMetadata(\"Database\", \"WellDowntimeDemo\");\r\nstage.setMetadata(\"TopAssetName\", \"West Texas\");\r\nstage.setValue(event.value);"
+          "transformExpression" : "stage.setMetadata(\"Database\", \"Grains\");\r\nstage.setMetadata(\"TopAssetName\", \"Sim Plant 002\");\r\nstage.setValue(event.value);"
         },
         "outputs" : [ "TruncateAssetMetadataStaging" ]
       }, {
@@ -3345,7 +3395,7 @@
         "description" : "",
         "config" : {
           "type" : ".TriggerCallable",
-          "enabled" : false,
+          "enabled" : true,
           "parameters" : {
             "type" : "EmptyParameters"
           }
@@ -4120,9 +4170,7 @@
             "type" : "Input",
             "name" : "MissedPointChangesByPipelineLimit1",
             "path" : "[0]",
-            "params" : {
-              "PipelineName" : "ReadPointChangeParquetLimit100Offset0"
-            },
+            "params" : { },
             "connectionName" : "Databricks_SQL"
           },
           "handleGoodNoData" : true,
@@ -4450,12 +4498,2267 @@
         "description" : "",
         "config" : {
           "type" : ".TriggerPolled",
-          "enabled" : true,
+          "enabled" : false,
           "interval" : {
             "duration" : 1,
             "units" : "Minutes"
           },
           "mode" : "interval"
+        }
+      } ],
+      "errorHandler" : {
+        "type" : "default"
+      }
+    }, {
+      "name" : "ReadAllPointChangesSendToDatabricks",
+      "tags" : [ "PIAssetMetadataAndPointChanges" ],
+      "inputStages" : [ "GetLastRunMaxTime" ],
+      "stages" : [ {
+        "name" : "SetRunMaxTime",
+        "display" : {
+          "position" : {
+            "x" : 5190,
+            "y" : 45
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "// set RunMaxTime\r\nstate.pipeline.set(\"RunMaxTime\", event.metadata.CurrentTime);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "MissedPointChanges",
+        "display" : {
+          "position" : {
+            "x" : 4290,
+            "y" : 45
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ModelConfig",
+          "model" : "MissedPointChanges",
+          "objectName" : "",
+          "initExpression" : "",
+          "attributes" : [ {
+            "name" : "EventId",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.id"
+            }
+          }, {
+            "name" : "PipelineName",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.PipelineName"
+            }
+          }, {
+            "name" : "ArrayOfPoints",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.ArrayOfPoints"
+            }
+          }, {
+            "name" : "LastRunMaxTime",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.LastRunMaxTime"
+            }
+          }, {
+            "name" : "CurrentSubscriptionTime",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.CurrentTime"
+            }
+          } ],
+          "expandArray" : false
+        },
+        "outputs" : [ "WriteMissedPointChanges" ]
+      }, {
+        "name" : "Subpipeline4",
+        "display" : {
+          "position" : {
+            "x" : 4290,
+            "y" : -225
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".SubPipelineConfig",
+          "failureOutputs" : [ ],
+          "reference" : "{{Pipeline.ReadAllPointChangesSendToDatabricksSubpipeline4}}"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "PointChanges",
+        "display" : {
+          "position" : {
+            "x" : 3390,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReadConfig",
+          "failureOutputs" : [ "Error" ],
+          "reference" : {
+            "type" : "Input",
+            "name" : "PointChangesParquet",
+            "path" : "",
+            "params" : {
+              "PointsArray" : "{{event.value}}",
+              "SubscriptionId" : "{{event.metadata.PipelineName}}"
+            },
+            "connectionName" : "PI"
+          },
+          "handleGoodNoData" : true,
+          "goodNoDataOutputs" : [ "MissedPointChanges" ]
+        },
+        "outputs" : [ "Switch" ]
+      }, {
+        "name" : "Subpipeline2",
+        "display" : {
+          "position" : {
+            "x" : 4290,
+            "y" : -495
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".SubPipelineConfig",
+          "failureOutputs" : [ ],
+          "reference" : "{{Pipeline.ReadAllPointChangesSendToDatabricksSubpipeline2}}"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "SetCurrentTime",
+        "display" : {
+          "position" : {
+            "x" : 2940,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "stage.setMetadata(\"CurrentTime\", new Date());\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "PointChanges" ]
+      }, {
+        "name" : "SetPiplineName",
+        "display" : {
+          "position" : {
+            "x" : 690,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "stage.setMetadata(\"PipelineName\", stage.pipelineName);\r\nstage.setMetadata(\"InputName\", \"AssetMetadataWithPointsOrderByIdLimitAndOffset\")\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "SetFileName" ]
+      }, {
+        "name" : "AllPoints",
+        "display" : {
+          "position" : {
+            "x" : 2040,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReadConfig",
+          "failureOutputs" : [ ],
+          "reference" : {
+            "type" : "Input",
+            "name" : "AllPoints",
+            "path" : "",
+            "params" : { },
+            "connectionName" : "PI"
+          },
+          "handleGoodNoData" : false,
+          "goodNoDataOutputs" : [ ]
+        },
+        "outputs" : [ "SetArrayOfPoints" ]
+      }, {
+        "name" : "WriteMissedPointChanges",
+        "display" : {
+          "position" : {
+            "x" : 4740,
+            "y" : 45
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.Databricks_Zerobus}}",
+          "eventPath" : "",
+          "connectionType" : "databricks.zerobus",
+          "qualifier" : {
+            "breakupArrays" : false,
+            "catalog" : "workspace",
+            "schema" : "default",
+            "createOption" : "off",
+            "table" : "missedpointchanges"
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "SetRunMaxTime" ]
+      }, {
+        "name" : "ProduceError",
+        "display" : {
+          "position" : {
+            "x" : 4290,
+            "y" : 180
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ErrorConfig",
+          "errorMessage" : "{{event.metadata.readResults.error}}"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "Switch",
+        "display" : {
+          "position" : {
+            "x" : 3840,
+            "y" : -360
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".SwitchConfig",
+          "switchCases" : [ {
+            "expression" : "return Boolean(event.metadata.Random < 0.2)",
+            "outputs" : [ "Subpipeline1" ],
+            "description" : "PointTwo"
+          }, {
+            "expression" : "return Boolean(event.metadata.Random < 0.4)",
+            "outputs" : [ "Subpipeline2" ],
+            "description" : "PointFour"
+          }, {
+            "expression" : "return Boolean(event.metadata.Random < 0.6)",
+            "outputs" : [ "Subpipeline3" ],
+            "description" : "PointSix"
+          }, {
+            "expression" : "return Boolean(event.metadata.Random < 0.8)",
+            "outputs" : [ "Subpipeline4" ],
+            "description" : "PointEight"
+          }, {
+            "expression" : "return true;",
+            "outputs" : [ "Subpipeline5" ],
+            "description" : "True"
+          } ]
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "GetLastRunMaxTime",
+        "display" : {
+          "position" : {
+            "x" : 240,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "// set initial last run time\r\nlet initialLastRunMaxTime = new Date();\r\nlet runLastMaxTime = new Date(state.pipeline.get(\"RunMaxTime\", initialLastRunMaxTime));\r\nstage.setMetadata(\"LastRunMaxTime\", runLastMaxTime.toISOString());\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "SetPiplineName" ]
+      }, {
+        "name" : "SetFileName",
+        "display" : {
+          "position" : {
+            "x" : 1140,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "stage.setMetadata(\"FileName\", \"../appData/\" + event.metadata.PipelineName  + \".parquet\");\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "SetRandom" ]
+      }, {
+        "name" : "Subpipeline1",
+        "display" : {
+          "position" : {
+            "x" : 4290,
+            "y" : -630
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".SubPipelineConfig",
+          "failureOutputs" : [ ],
+          "reference" : "{{Pipeline.ReadAllPointChangesSendToDatabricksSubpipeline1}}"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "Subpipeline5",
+        "display" : {
+          "position" : {
+            "x" : 4290,
+            "y" : -90
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".SubPipelineConfig",
+          "failureOutputs" : [ ],
+          "reference" : "{{Pipeline.ReadAllPointChangesSendToDatabricksSubpipeline5}}"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "Subpipeline3",
+        "display" : {
+          "position" : {
+            "x" : 4290,
+            "y" : -360
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".SubPipelineConfig",
+          "failureOutputs" : [ ],
+          "reference" : "{{Pipeline.ReadAllPointChangesSendToDatabricksSubpipeline3}}"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "SetRandom",
+        "display" : {
+          "position" : {
+            "x" : 1590,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "let r = Math.random();\r\nstage.setMetadata(\"Random\", r);\r\n\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "AllPoints" ]
+      }, {
+        "name" : "Error",
+        "display" : {
+          "position" : {
+            "x" : 3840,
+            "y" : 157
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".SwitchConfig",
+          "switchCases" : [ {
+            "expression" : "return Boolean(event.metadata.readResults.error === \"Value is missing or bad quality. PI DataPipe was closed by the PI System because it was not read for more than 10 minutes. Re-creating the data pipe.\")",
+            "outputs" : [ "MissedPointChanges" ],
+            "description" : "Read More Than 10 minutes"
+          }, {
+            "expression" : "return true",
+            "outputs" : [ "ProduceError" ],
+            "description" : "Default"
+          } ]
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "SetArrayOfPoints",
+        "display" : {
+          "position" : {
+            "x" : 2490,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "stage.setMetadata(\"ArrayOfPoints\", event.value);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "SetCurrentTime" ]
+      } ],
+      "trackActivity" : false,
+      "queueSize" : 10000,
+      "triggers" : [ {
+        "name" : "PolledTrigger",
+        "display" : {
+          "position" : {
+            "x" : -450,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".TriggerPolled",
+          "enabled" : true,
+          "interval" : {
+            "duration" : 5,
+            "units" : "Seconds"
+          },
+          "mode" : "continuous"
+        }
+      } ],
+      "errorHandler" : {
+        "type" : "default"
+      }
+    }, {
+      "name" : "ReadAllPointChangesSendToDatabricksSubpipeline1",
+      "tags" : [ "PIAssetMetadataAndPointChanges" ],
+      "inputStages" : [ "SizedBuffer" ],
+      "stages" : [ {
+        "name" : "MissedPointChanges",
+        "display" : {
+          "position" : {
+            "x" : 5040,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ModelConfig",
+          "model" : "MissedPointChanges",
+          "objectName" : "",
+          "initExpression" : "",
+          "attributes" : [ {
+            "name" : "EventId",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.id"
+            }
+          }, {
+            "name" : "PipelineName",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.PipelineName"
+            }
+          }, {
+            "name" : "ArrayOfPoints",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.ArrayOfPoints"
+            }
+          }, {
+            "name" : "LastRunMaxTime",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.LastRunMaxTime"
+            }
+          }, {
+            "name" : "CurrentSubscriptionTime",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.CurrentTime"
+            }
+          } ],
+          "expandArray" : false
+        },
+        "outputs" : [ "WriteMissedPointChanges" ]
+      }, {
+        "name" : "WriteMissedPointChanges",
+        "display" : {
+          "position" : {
+            "x" : 5490,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.Databricks_Zerobus}}",
+          "eventPath" : "",
+          "connectionType" : "databricks.zerobus",
+          "qualifier" : {
+            "breakupArrays" : false,
+            "catalog" : "workspace",
+            "schema" : "default",
+            "createOption" : "off",
+            "table" : "missedpointchanges"
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "SetRunMaxTime" ]
+      }, {
+        "name" : "Return_1",
+        "display" : {
+          "position" : {
+            "x" : 6390,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReturnConfig"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "Delay100ms",
+        "display" : {
+          "position" : {
+            "x" : 1590,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DelayConfig",
+          "delay" : {
+            "duration" : 100,
+            "units" : "Milliseconds"
+          }
+        },
+        "outputs" : [ "While" ]
+      }, {
+        "name" : "While",
+        "display" : {
+          "position" : {
+            "x" : 2040,
+            "y" : -217
+          },
+          "size" : {
+            "width" : 2850,
+            "height" : 525
+          },
+          "metadata" : { }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".WhileLoopConfig",
+          "failureOutputs" : [ "MissedPointChanges" ],
+          "loopOutputs" : [ "SetLimitAndOffset" ],
+          "stageTimeout" : {
+            "duration" : 5,
+            "units" : "Minutes"
+          },
+          "expression" : "return loop.metadata.Data === true;",
+          "loopValue" : "LAST_RETURN"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "WriteParquet",
+        "display" : {
+          "position" : {
+            "x" : 1140,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.File}}",
+          "eventPath" : "",
+          "connectionType" : "file",
+          "qualifier" : {
+            "type" : "write",
+            "fileName" : "{{event.metadata.FileName}}",
+            "breakupArrays" : false
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "Delay100ms" ]
+      }, {
+        "name" : "SetRunMaxTime",
+        "display" : {
+          "position" : {
+            "x" : 5940,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "// set RunMaxTime\r\nstate.pipeline.set(\"RunMaxTime\", event.metadata.CurrentTime);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Return_1" ]
+      }, {
+        "name" : "TrueData",
+        "display" : {
+          "position" : {
+            "x" : 1050,
+            "y" : 150
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "stage.setMetadata(\"Data\", true);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Databricks" ]
+      }, {
+        "name" : "SizedBuffer",
+        "display" : {
+          "position" : {
+            "x" : 240,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".SizedBufferConfig",
+          "windowExpression" : "stage.setBufferKey(null);",
+          "windowSize" : 1,
+          "timeout" : {
+            "duration" : 100,
+            "units" : "Milliseconds"
+          }
+        },
+        "outputs" : [ "Breakup" ]
+      }, {
+        "name" : "SetLimitAndOffset",
+        "display" : {
+          "position" : {
+            "x" : 150,
+            "y" : 217
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "const limit = 50000\r\nstage.setMetadata(\"Limit\", limit);\r\nstage.setMetadata(\"Offset\", event.metadata.loopIndex * limit);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "SelectTransformParquetData" ]
+      }, {
+        "name" : "Return",
+        "display" : {
+          "position" : {
+            "x" : 2400,
+            "y" : 217
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReturnConfig"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "Databricks",
+        "display" : {
+          "position" : {
+            "x" : 1500,
+            "y" : 150
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.Databricks_Zerobus}}",
+          "eventPath" : "",
+          "connectionType" : "databricks.zerobus",
+          "qualifier" : {
+            "createOption" : "create_and_update",
+            "catalog" : "workspace",
+            "schema" : "default",
+            "table" : "pointchanges",
+            "breakupArrays" : false
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "SetRunMaxTimeToLast" ]
+      }, {
+        "name" : "SelectTransformParquetData",
+        "display" : {
+          "position" : {
+            "x" : 600,
+            "y" : 217
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReadConfig",
+          "failureOutputs" : [ ],
+          "reference" : {
+            "type" : "Input",
+            "name" : "PointChangesSelectTransform",
+            "path" : "",
+            "params" : {
+              "FileName" : "{{event.metadata.FileName}}",
+              "Limit" : "{{event.metadata.Limit}}",
+              "Offset" : "{{event.metadata.Offset}}"
+            },
+            "connectionName" : "DuckDB"
+          },
+          "handleGoodNoData" : true,
+          "goodNoDataOutputs" : [ "FalseData" ]
+        },
+        "outputs" : [ "TrueData" ]
+      }, {
+        "name" : "SetRunMaxTimeToLast",
+        "display" : {
+          "position" : {
+            "x" : 1950,
+            "y" : 150
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "// set RunMaxTime\r\nstate.pipeline.set(\"RunMaxTime\", event.value[event.value.length-1].time);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Return" ]
+      }, {
+        "name" : "FalseData",
+        "display" : {
+          "position" : {
+            "x" : 1950,
+            "y" : 285
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "stage.setMetadata(\"Data\", false);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Return" ]
+      }, {
+        "name" : "Breakup",
+        "display" : {
+          "position" : {
+            "x" : 690,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".BreakupConfig",
+          "breakupType" : "array",
+          "depth" : 1
+        },
+        "outputs" : [ "WriteParquet" ]
+      } ],
+      "trackActivity" : false,
+      "queueSize" : 10000,
+      "triggers" : [ {
+        "name" : "CallableTrigger",
+        "display" : {
+          "position" : {
+            "x" : -450,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".TriggerCallable",
+          "enabled" : true,
+          "parameters" : {
+            "type" : "EmptyParameters"
+          }
+        }
+      } ],
+      "errorHandler" : {
+        "type" : "default"
+      }
+    }, {
+      "name" : "ReadAllPointChangesSendToDatabricksSubpipeline2",
+      "tags" : [ "PIAssetMetadataAndPointChanges" ],
+      "inputStages" : [ "SizedBuffer" ],
+      "stages" : [ {
+        "name" : "MissedPointChanges",
+        "display" : {
+          "position" : {
+            "x" : 5040,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ModelConfig",
+          "model" : "MissedPointChanges",
+          "objectName" : "",
+          "initExpression" : "",
+          "attributes" : [ {
+            "name" : "EventId",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.id"
+            }
+          }, {
+            "name" : "PipelineName",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.PipelineName"
+            }
+          }, {
+            "name" : "ArrayOfPoints",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.ArrayOfPoints"
+            }
+          }, {
+            "name" : "LastRunMaxTime",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.LastRunMaxTime"
+            }
+          }, {
+            "name" : "CurrentSubscriptionTime",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.CurrentTime"
+            }
+          } ],
+          "expandArray" : false
+        },
+        "outputs" : [ "WriteMissedPointChanges" ]
+      }, {
+        "name" : "WriteMissedPointChanges",
+        "display" : {
+          "position" : {
+            "x" : 5490,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.Databricks_Zerobus}}",
+          "eventPath" : "",
+          "connectionType" : "databricks.zerobus",
+          "qualifier" : {
+            "breakupArrays" : false,
+            "catalog" : "workspace",
+            "schema" : "default",
+            "createOption" : "off",
+            "table" : "missedpointchanges"
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "SetRunMaxTime" ]
+      }, {
+        "name" : "Return_1",
+        "display" : {
+          "position" : {
+            "x" : 6390,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReturnConfig"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "Delay100ms",
+        "display" : {
+          "position" : {
+            "x" : 1590,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DelayConfig",
+          "delay" : {
+            "duration" : 100,
+            "units" : "Milliseconds"
+          }
+        },
+        "outputs" : [ "While" ]
+      }, {
+        "name" : "While",
+        "display" : {
+          "position" : {
+            "x" : 2040,
+            "y" : -217
+          },
+          "size" : {
+            "width" : 2850,
+            "height" : 525
+          },
+          "metadata" : { }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".WhileLoopConfig",
+          "failureOutputs" : [ "MissedPointChanges" ],
+          "loopOutputs" : [ "SetLimitAndOffset" ],
+          "stageTimeout" : {
+            "duration" : 5,
+            "units" : "Minutes"
+          },
+          "expression" : "return loop.metadata.Data === true;",
+          "loopValue" : "LAST_RETURN"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "WriteParquet",
+        "display" : {
+          "position" : {
+            "x" : 1140,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.File}}",
+          "eventPath" : "",
+          "connectionType" : "file",
+          "qualifier" : {
+            "type" : "write",
+            "fileName" : "{{event.metadata.FileName}}",
+            "breakupArrays" : false
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "Delay100ms" ]
+      }, {
+        "name" : "SetRunMaxTime",
+        "display" : {
+          "position" : {
+            "x" : 5940,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "// set RunMaxTime\r\nstate.pipeline.set(\"RunMaxTime\", event.metadata.CurrentTime);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Return_1" ]
+      }, {
+        "name" : "TrueData",
+        "display" : {
+          "position" : {
+            "x" : 1050,
+            "y" : 150
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "stage.setMetadata(\"Data\", true);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Databricks" ]
+      }, {
+        "name" : "SizedBuffer",
+        "display" : {
+          "position" : {
+            "x" : 240,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".SizedBufferConfig",
+          "windowExpression" : "stage.setBufferKey(null);",
+          "windowSize" : 1,
+          "timeout" : {
+            "duration" : 100,
+            "units" : "Milliseconds"
+          }
+        },
+        "outputs" : [ "Breakup" ]
+      }, {
+        "name" : "SetLimitAndOffset",
+        "display" : {
+          "position" : {
+            "x" : 150,
+            "y" : 217
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "const limit = 50000\r\nstage.setMetadata(\"Limit\", limit);\r\nstage.setMetadata(\"Offset\", event.metadata.loopIndex * limit);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "SelectTransformParquetData" ]
+      }, {
+        "name" : "Return",
+        "display" : {
+          "position" : {
+            "x" : 2400,
+            "y" : 217
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReturnConfig"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "Databricks",
+        "display" : {
+          "position" : {
+            "x" : 1500,
+            "y" : 150
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.Databricks_Zerobus}}",
+          "eventPath" : "",
+          "connectionType" : "databricks.zerobus",
+          "qualifier" : {
+            "createOption" : "create_and_update",
+            "catalog" : "workspace",
+            "schema" : "default",
+            "table" : "pointchanges",
+            "breakupArrays" : false
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "SetRunMaxTimeToLast" ]
+      }, {
+        "name" : "SelectTransformParquetData",
+        "display" : {
+          "position" : {
+            "x" : 600,
+            "y" : 217
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReadConfig",
+          "failureOutputs" : [ ],
+          "reference" : {
+            "type" : "Input",
+            "name" : "PointChangesSelectTransform",
+            "path" : "",
+            "params" : {
+              "FileName" : "{{event.metadata.FileName}}",
+              "Limit" : "{{event.metadata.Limit}}",
+              "Offset" : "{{event.metadata.Offset}}"
+            },
+            "connectionName" : "DuckDB"
+          },
+          "handleGoodNoData" : true,
+          "goodNoDataOutputs" : [ "FalseData" ]
+        },
+        "outputs" : [ "TrueData" ]
+      }, {
+        "name" : "SetRunMaxTimeToLast",
+        "display" : {
+          "position" : {
+            "x" : 1950,
+            "y" : 150
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "// set RunMaxTime\r\nstate.pipeline.set(\"RunMaxTime\", event.value[event.value.length-1].time);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Return" ]
+      }, {
+        "name" : "FalseData",
+        "display" : {
+          "position" : {
+            "x" : 1950,
+            "y" : 285
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "stage.setMetadata(\"Data\", false);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Return" ]
+      }, {
+        "name" : "Breakup",
+        "display" : {
+          "position" : {
+            "x" : 690,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".BreakupConfig",
+          "breakupType" : "array",
+          "depth" : 1
+        },
+        "outputs" : [ "WriteParquet" ]
+      } ],
+      "trackActivity" : false,
+      "queueSize" : 10000,
+      "triggers" : [ {
+        "name" : "CallableTrigger",
+        "display" : {
+          "position" : {
+            "x" : -450,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".TriggerCallable",
+          "enabled" : true,
+          "parameters" : {
+            "type" : "EmptyParameters"
+          }
+        }
+      } ],
+      "errorHandler" : {
+        "type" : "default"
+      }
+    }, {
+      "name" : "ReadAllPointChangesSendToDatabricksSubpipeline3",
+      "tags" : [ "PIAssetMetadataAndPointChanges" ],
+      "inputStages" : [ "SizedBuffer" ],
+      "stages" : [ {
+        "name" : "MissedPointChanges",
+        "display" : {
+          "position" : {
+            "x" : 5040,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ModelConfig",
+          "model" : "MissedPointChanges",
+          "objectName" : "",
+          "initExpression" : "",
+          "attributes" : [ {
+            "name" : "EventId",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.id"
+            }
+          }, {
+            "name" : "PipelineName",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.PipelineName"
+            }
+          }, {
+            "name" : "ArrayOfPoints",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.ArrayOfPoints"
+            }
+          }, {
+            "name" : "LastRunMaxTime",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.LastRunMaxTime"
+            }
+          }, {
+            "name" : "CurrentSubscriptionTime",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.CurrentTime"
+            }
+          } ],
+          "expandArray" : false
+        },
+        "outputs" : [ "WriteMissedPointChanges" ]
+      }, {
+        "name" : "WriteMissedPointChanges",
+        "display" : {
+          "position" : {
+            "x" : 5490,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.Databricks_Zerobus}}",
+          "eventPath" : "",
+          "connectionType" : "databricks.zerobus",
+          "qualifier" : {
+            "breakupArrays" : false,
+            "catalog" : "workspace",
+            "schema" : "default",
+            "createOption" : "off",
+            "table" : "missedpointchanges"
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "SetRunMaxTime" ]
+      }, {
+        "name" : "Return_1",
+        "display" : {
+          "position" : {
+            "x" : 6390,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReturnConfig"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "Delay100ms",
+        "display" : {
+          "position" : {
+            "x" : 1590,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DelayConfig",
+          "delay" : {
+            "duration" : 100,
+            "units" : "Milliseconds"
+          }
+        },
+        "outputs" : [ "While" ]
+      }, {
+        "name" : "While",
+        "display" : {
+          "position" : {
+            "x" : 2040,
+            "y" : -217
+          },
+          "size" : {
+            "width" : 2850,
+            "height" : 525
+          },
+          "metadata" : { }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".WhileLoopConfig",
+          "failureOutputs" : [ "MissedPointChanges" ],
+          "loopOutputs" : [ "SetLimitAndOffset" ],
+          "stageTimeout" : {
+            "duration" : 5,
+            "units" : "Minutes"
+          },
+          "expression" : "return loop.metadata.Data === true;",
+          "loopValue" : "LAST_RETURN"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "WriteParquet",
+        "display" : {
+          "position" : {
+            "x" : 1140,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.File}}",
+          "eventPath" : "",
+          "connectionType" : "file",
+          "qualifier" : {
+            "type" : "write",
+            "fileName" : "{{event.metadata.FileName}}",
+            "breakupArrays" : false
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "Delay100ms" ]
+      }, {
+        "name" : "SetRunMaxTime",
+        "display" : {
+          "position" : {
+            "x" : 5940,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "// set RunMaxTime\r\nstate.pipeline.set(\"RunMaxTime\", event.metadata.CurrentTime);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Return_1" ]
+      }, {
+        "name" : "TrueData",
+        "display" : {
+          "position" : {
+            "x" : 1050,
+            "y" : 150
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "stage.setMetadata(\"Data\", true);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Databricks" ]
+      }, {
+        "name" : "SizedBuffer",
+        "display" : {
+          "position" : {
+            "x" : 240,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".SizedBufferConfig",
+          "windowExpression" : "stage.setBufferKey(null);",
+          "windowSize" : 1,
+          "timeout" : {
+            "duration" : 100,
+            "units" : "Milliseconds"
+          }
+        },
+        "outputs" : [ "Breakup" ]
+      }, {
+        "name" : "SetLimitAndOffset",
+        "display" : {
+          "position" : {
+            "x" : 150,
+            "y" : 217
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "const limit = 50000\r\nstage.setMetadata(\"Limit\", limit);\r\nstage.setMetadata(\"Offset\", event.metadata.loopIndex * limit);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "SelectTransformParquetData" ]
+      }, {
+        "name" : "Return",
+        "display" : {
+          "position" : {
+            "x" : 2400,
+            "y" : 217
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReturnConfig"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "Databricks",
+        "display" : {
+          "position" : {
+            "x" : 1500,
+            "y" : 150
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.Databricks_Zerobus}}",
+          "eventPath" : "",
+          "connectionType" : "databricks.zerobus",
+          "qualifier" : {
+            "createOption" : "create_and_update",
+            "catalog" : "workspace",
+            "schema" : "default",
+            "table" : "pointchanges",
+            "breakupArrays" : false
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "SetRunMaxTimeToLast" ]
+      }, {
+        "name" : "SelectTransformParquetData",
+        "display" : {
+          "position" : {
+            "x" : 600,
+            "y" : 217
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReadConfig",
+          "failureOutputs" : [ ],
+          "reference" : {
+            "type" : "Input",
+            "name" : "PointChangesSelectTransform",
+            "path" : "",
+            "params" : {
+              "FileName" : "{{event.metadata.FileName}}",
+              "Limit" : "{{event.metadata.Limit}}",
+              "Offset" : "{{event.metadata.Offset}}"
+            },
+            "connectionName" : "DuckDB"
+          },
+          "handleGoodNoData" : true,
+          "goodNoDataOutputs" : [ "FalseData" ]
+        },
+        "outputs" : [ "TrueData" ]
+      }, {
+        "name" : "SetRunMaxTimeToLast",
+        "display" : {
+          "position" : {
+            "x" : 1950,
+            "y" : 150
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "// set RunMaxTime\r\nstate.pipeline.set(\"RunMaxTime\", event.value[event.value.length-1].time);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Return" ]
+      }, {
+        "name" : "FalseData",
+        "display" : {
+          "position" : {
+            "x" : 1950,
+            "y" : 285
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "stage.setMetadata(\"Data\", false);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Return" ]
+      }, {
+        "name" : "Breakup",
+        "display" : {
+          "position" : {
+            "x" : 690,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".BreakupConfig",
+          "breakupType" : "array",
+          "depth" : 1
+        },
+        "outputs" : [ "WriteParquet" ]
+      } ],
+      "trackActivity" : false,
+      "queueSize" : 10000,
+      "triggers" : [ {
+        "name" : "CallableTrigger",
+        "display" : {
+          "position" : {
+            "x" : -450,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".TriggerCallable",
+          "enabled" : true,
+          "parameters" : {
+            "type" : "EmptyParameters"
+          }
+        }
+      } ],
+      "errorHandler" : {
+        "type" : "default"
+      }
+    }, {
+      "name" : "ReadAllPointChangesSendToDatabricksSubpipeline4",
+      "tags" : [ "PIAssetMetadataAndPointChanges" ],
+      "inputStages" : [ "SizedBuffer" ],
+      "stages" : [ {
+        "name" : "MissedPointChanges",
+        "display" : {
+          "position" : {
+            "x" : 5040,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ModelConfig",
+          "model" : "MissedPointChanges",
+          "objectName" : "",
+          "initExpression" : "",
+          "attributes" : [ {
+            "name" : "EventId",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.id"
+            }
+          }, {
+            "name" : "PipelineName",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.PipelineName"
+            }
+          }, {
+            "name" : "ArrayOfPoints",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.ArrayOfPoints"
+            }
+          }, {
+            "name" : "LastRunMaxTime",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.LastRunMaxTime"
+            }
+          }, {
+            "name" : "CurrentSubscriptionTime",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.CurrentTime"
+            }
+          } ],
+          "expandArray" : false
+        },
+        "outputs" : [ "WriteMissedPointChanges" ]
+      }, {
+        "name" : "WriteMissedPointChanges",
+        "display" : {
+          "position" : {
+            "x" : 5490,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.Databricks_Zerobus}}",
+          "eventPath" : "",
+          "connectionType" : "databricks.zerobus",
+          "qualifier" : {
+            "breakupArrays" : false,
+            "catalog" : "workspace",
+            "schema" : "default",
+            "createOption" : "off",
+            "table" : "missedpointchanges"
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "SetRunMaxTime" ]
+      }, {
+        "name" : "Return_1",
+        "display" : {
+          "position" : {
+            "x" : 6390,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReturnConfig"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "Delay100ms",
+        "display" : {
+          "position" : {
+            "x" : 1590,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DelayConfig",
+          "delay" : {
+            "duration" : 100,
+            "units" : "Milliseconds"
+          }
+        },
+        "outputs" : [ "While" ]
+      }, {
+        "name" : "While",
+        "display" : {
+          "position" : {
+            "x" : 2040,
+            "y" : -217
+          },
+          "size" : {
+            "width" : 2850,
+            "height" : 525
+          },
+          "metadata" : { }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".WhileLoopConfig",
+          "failureOutputs" : [ "MissedPointChanges" ],
+          "loopOutputs" : [ "SetLimitAndOffset" ],
+          "stageTimeout" : {
+            "duration" : 5,
+            "units" : "Minutes"
+          },
+          "expression" : "return loop.metadata.Data === true;",
+          "loopValue" : "LAST_RETURN"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "WriteParquet",
+        "display" : {
+          "position" : {
+            "x" : 1140,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.File}}",
+          "eventPath" : "",
+          "connectionType" : "file",
+          "qualifier" : {
+            "type" : "write",
+            "fileName" : "{{event.metadata.FileName}}",
+            "breakupArrays" : false
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "Delay100ms" ]
+      }, {
+        "name" : "SetRunMaxTime",
+        "display" : {
+          "position" : {
+            "x" : 5940,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "// set RunMaxTime\r\nstate.pipeline.set(\"RunMaxTime\", event.metadata.CurrentTime);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Return_1" ]
+      }, {
+        "name" : "TrueData",
+        "display" : {
+          "position" : {
+            "x" : 1050,
+            "y" : 150
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "stage.setMetadata(\"Data\", true);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Databricks" ]
+      }, {
+        "name" : "SizedBuffer",
+        "display" : {
+          "position" : {
+            "x" : 240,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".SizedBufferConfig",
+          "windowExpression" : "stage.setBufferKey(null);",
+          "windowSize" : 1,
+          "timeout" : {
+            "duration" : 100,
+            "units" : "Milliseconds"
+          }
+        },
+        "outputs" : [ "Breakup" ]
+      }, {
+        "name" : "SetLimitAndOffset",
+        "display" : {
+          "position" : {
+            "x" : 150,
+            "y" : 217
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "const limit = 50000\r\nstage.setMetadata(\"Limit\", limit);\r\nstage.setMetadata(\"Offset\", event.metadata.loopIndex * limit);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "SelectTransformParquetData" ]
+      }, {
+        "name" : "Return",
+        "display" : {
+          "position" : {
+            "x" : 2400,
+            "y" : 217
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReturnConfig"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "Databricks",
+        "display" : {
+          "position" : {
+            "x" : 1500,
+            "y" : 150
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.Databricks_Zerobus}}",
+          "eventPath" : "",
+          "connectionType" : "databricks.zerobus",
+          "qualifier" : {
+            "createOption" : "create_and_update",
+            "catalog" : "workspace",
+            "schema" : "default",
+            "table" : "pointchanges",
+            "breakupArrays" : false
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "SetRunMaxTimeToLast" ]
+      }, {
+        "name" : "SelectTransformParquetData",
+        "display" : {
+          "position" : {
+            "x" : 600,
+            "y" : 217
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReadConfig",
+          "failureOutputs" : [ ],
+          "reference" : {
+            "type" : "Input",
+            "name" : "PointChangesSelectTransform",
+            "path" : "",
+            "params" : {
+              "FileName" : "{{event.metadata.FileName}}",
+              "Limit" : "{{event.metadata.Limit}}",
+              "Offset" : "{{event.metadata.Offset}}"
+            },
+            "connectionName" : "DuckDB"
+          },
+          "handleGoodNoData" : true,
+          "goodNoDataOutputs" : [ "FalseData" ]
+        },
+        "outputs" : [ "TrueData" ]
+      }, {
+        "name" : "SetRunMaxTimeToLast",
+        "display" : {
+          "position" : {
+            "x" : 1950,
+            "y" : 150
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "// set RunMaxTime\r\nstate.pipeline.set(\"RunMaxTime\", event.value[event.value.length-1].time);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Return" ]
+      }, {
+        "name" : "FalseData",
+        "display" : {
+          "position" : {
+            "x" : 1950,
+            "y" : 285
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "stage.setMetadata(\"Data\", false);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Return" ]
+      }, {
+        "name" : "Breakup",
+        "display" : {
+          "position" : {
+            "x" : 690,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".BreakupConfig",
+          "breakupType" : "array",
+          "depth" : 1
+        },
+        "outputs" : [ "WriteParquet" ]
+      } ],
+      "trackActivity" : false,
+      "queueSize" : 10000,
+      "triggers" : [ {
+        "name" : "CallableTrigger",
+        "display" : {
+          "position" : {
+            "x" : -450,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".TriggerCallable",
+          "enabled" : true,
+          "parameters" : {
+            "type" : "EmptyParameters"
+          }
+        }
+      } ],
+      "errorHandler" : {
+        "type" : "default"
+      }
+    }, {
+      "name" : "ReadAllPointChangesSendToDatabricksSubpipeline5",
+      "tags" : [ "PIAssetMetadataAndPointChanges" ],
+      "inputStages" : [ "SizedBuffer" ],
+      "stages" : [ {
+        "name" : "MissedPointChanges",
+        "display" : {
+          "position" : {
+            "x" : 5040,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ModelConfig",
+          "model" : "MissedPointChanges",
+          "objectName" : "",
+          "initExpression" : "",
+          "attributes" : [ {
+            "name" : "EventId",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.id"
+            }
+          }, {
+            "name" : "PipelineName",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.PipelineName"
+            }
+          }, {
+            "name" : "ArrayOfPoints",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.ArrayOfPoints"
+            }
+          }, {
+            "name" : "LastRunMaxTime",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.LastRunMaxTime"
+            }
+          }, {
+            "name" : "CurrentSubscriptionTime",
+            "expression" : {
+              "type" : "PipelineStageReference",
+              "stageReference" : "event.metadata.CurrentTime"
+            }
+          } ],
+          "expandArray" : false
+        },
+        "outputs" : [ "WriteMissedPointChanges" ]
+      }, {
+        "name" : "WriteMissedPointChanges",
+        "display" : {
+          "position" : {
+            "x" : 5490,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.Databricks_Zerobus}}",
+          "eventPath" : "",
+          "connectionType" : "databricks.zerobus",
+          "qualifier" : {
+            "breakupArrays" : false,
+            "catalog" : "workspace",
+            "schema" : "default",
+            "createOption" : "off",
+            "table" : "missedpointchanges"
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "SetRunMaxTime" ]
+      }, {
+        "name" : "Return_1",
+        "display" : {
+          "position" : {
+            "x" : 6390,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReturnConfig"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "Delay100ms",
+        "display" : {
+          "position" : {
+            "x" : 1590,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DelayConfig",
+          "delay" : {
+            "duration" : 100,
+            "units" : "Milliseconds"
+          }
+        },
+        "outputs" : [ "While" ]
+      }, {
+        "name" : "While",
+        "display" : {
+          "position" : {
+            "x" : 2040,
+            "y" : -217
+          },
+          "size" : {
+            "width" : 2850,
+            "height" : 525
+          },
+          "metadata" : { }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".WhileLoopConfig",
+          "failureOutputs" : [ "MissedPointChanges" ],
+          "loopOutputs" : [ "SetLimitAndOffset" ],
+          "stageTimeout" : {
+            "duration" : 5,
+            "units" : "Minutes"
+          },
+          "expression" : "return loop.metadata.Data === true;",
+          "loopValue" : "LAST_RETURN"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "WriteParquet",
+        "display" : {
+          "position" : {
+            "x" : 1140,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.File}}",
+          "eventPath" : "",
+          "connectionType" : "file",
+          "qualifier" : {
+            "type" : "write",
+            "fileName" : "{{event.metadata.FileName}}",
+            "breakupArrays" : false
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "Delay100ms" ]
+      }, {
+        "name" : "SetRunMaxTime",
+        "display" : {
+          "position" : {
+            "x" : 5940,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "// set RunMaxTime\r\nstate.pipeline.set(\"RunMaxTime\", event.metadata.CurrentTime);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Return_1" ]
+      }, {
+        "name" : "TrueData",
+        "display" : {
+          "position" : {
+            "x" : 1050,
+            "y" : 150
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "stage.setMetadata(\"Data\", true);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Databricks" ]
+      }, {
+        "name" : "SizedBuffer",
+        "display" : {
+          "position" : {
+            "x" : 240,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".SizedBufferConfig",
+          "windowExpression" : "stage.setBufferKey(null);",
+          "windowSize" : 1,
+          "timeout" : {
+            "duration" : 100,
+            "units" : "Milliseconds"
+          }
+        },
+        "outputs" : [ "Breakup" ]
+      }, {
+        "name" : "SetLimitAndOffset",
+        "display" : {
+          "position" : {
+            "x" : 150,
+            "y" : 217
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "const limit = 50000\r\nstage.setMetadata(\"Limit\", limit);\r\nstage.setMetadata(\"Offset\", event.metadata.loopIndex * limit);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "SelectTransformParquetData" ]
+      }, {
+        "name" : "Return",
+        "display" : {
+          "position" : {
+            "x" : 2400,
+            "y" : 217
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReturnConfig"
+        },
+        "outputs" : [ ]
+      }, {
+        "name" : "Databricks",
+        "display" : {
+          "position" : {
+            "x" : 1500,
+            "y" : 150
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.Databricks_Zerobus}}",
+          "eventPath" : "",
+          "connectionType" : "databricks.zerobus",
+          "qualifier" : {
+            "createOption" : "create_and_update",
+            "catalog" : "workspace",
+            "schema" : "default",
+            "table" : "pointchanges",
+            "breakupArrays" : false
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "SetRunMaxTimeToLast" ]
+      }, {
+        "name" : "SelectTransformParquetData",
+        "display" : {
+          "position" : {
+            "x" : 600,
+            "y" : 217
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReadConfig",
+          "failureOutputs" : [ ],
+          "reference" : {
+            "type" : "Input",
+            "name" : "PointChangesSelectTransform",
+            "path" : "",
+            "params" : {
+              "FileName" : "{{event.metadata.FileName}}",
+              "Limit" : "{{event.metadata.Limit}}",
+              "Offset" : "{{event.metadata.Offset}}"
+            },
+            "connectionName" : "DuckDB"
+          },
+          "handleGoodNoData" : true,
+          "goodNoDataOutputs" : [ "FalseData" ]
+        },
+        "outputs" : [ "TrueData" ]
+      }, {
+        "name" : "SetRunMaxTimeToLast",
+        "display" : {
+          "position" : {
+            "x" : 1950,
+            "y" : 150
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "// set RunMaxTime\r\nstate.pipeline.set(\"RunMaxTime\", event.value[event.value.length-1].time);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Return" ]
+      }, {
+        "name" : "FalseData",
+        "display" : {
+          "position" : {
+            "x" : 1950,
+            "y" : 285
+          },
+          "metadata" : {
+            "parent" : "While"
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JavaScriptTransformConfig",
+          "transformExpression" : "stage.setMetadata(\"Data\", false);\r\nstage.setValue(event.value);"
+        },
+        "outputs" : [ "Return" ]
+      }, {
+        "name" : "Breakup",
+        "display" : {
+          "position" : {
+            "x" : 690,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".BreakupConfig",
+          "breakupType" : "array",
+          "depth" : 1
+        },
+        "outputs" : [ "WriteParquet" ]
+      } ],
+      "trackActivity" : false,
+      "queueSize" : 10000,
+      "triggers" : [ {
+        "name" : "CallableTrigger",
+        "display" : {
+          "position" : {
+            "x" : -450,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".TriggerCallable",
+          "enabled" : true,
+          "parameters" : {
+            "type" : "EmptyParameters"
+          }
         }
       } ],
       "errorHandler" : {
@@ -4532,7 +6835,7 @@
         "description" : "",
         "config" : {
           "type" : ".JavaScriptTransformConfig",
-          "transformExpression" : "stage.setMetadata(\"PipelineName\", stage.pipelineName);\r\nstage.setValue(event.value);"
+          "transformExpression" : "stage.setMetadata(\"PipelineName\", stage.pipelineName);\r\nstage.setMetadata(\"InputName\", \"AssetMetadataWithPointsOrderByIdLimitAndOffset\")\r\nstage.setValue(event.value);"
         },
         "outputs" : [ "SetFileName" ]
       }, {
@@ -4668,14 +6971,12 @@
           "type" : ".ReadConfig",
           "failureOutputs" : [ ],
           "reference" : {
-            "type" : "Input",
-            "name" : "AssetMetadataWithPointsOrderByIdLimitAndOffset",
+            "type" : "Advanced",
+            "refType" : "Input",
+            "name" : "Databricks_SQL",
+            "ioName" : "{{event.metadata.InputName}}",
             "path" : "",
-            "params" : {
-              "Limit" : "1000",
-              "Offset" : "0"
-            },
-            "connectionName" : "Databricks_SQL"
+            "params" : "{\n\t\"Limit\": \"1000\",\n\t\"Offset\": \"0\"\n}"
           },
           "handleGoodNoData" : false,
           "goodNoDataOutputs" : [ ]
@@ -4949,7 +7250,7 @@
         "description" : "",
         "config" : {
           "type" : ".TriggerPolled",
-          "enabled" : true,
+          "enabled" : false,
           "interval" : {
             "duration" : 5,
             "units" : "Minutes"
