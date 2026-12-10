@@ -838,7 +838,7 @@
         "config" : {
           "type" : ".WriteConfig",
           "failureOutputs" : [ ],
-          "references" : [ "{{Pipeline.BranchReadAndWriteEquipmentWriteDuckDB}}", "{{Pipeline.BranchReadAndWriteEquipmentBufferWriteSQLite}}", "{{Pipeline.BranchReadAndWriteEquipmentWriteSQLServer}}" ],
+          "references" : [ "{{Pipeline.BranchReadAndWriteEquipmentWriteDuckDB}}", "{{Pipeline.BranchReadAndWriteEquipmentWriteSQLite}}", "{{Pipeline.BranchReadAndWriteEquipmentWriteSQLServer}}" ],
           "eventPath" : "",
           "writeReturn" : "ignore"
         },
@@ -924,7 +924,7 @@
         "config" : {
           "type" : ".WriteConfig",
           "failureOutputs" : [ ],
-          "references" : [ "{{Pipeline.BranchReadAndWriteEquipmentWriteDuckDB}}", "{{Pipeline.BranchReadAndWriteEquipmentBufferWriteSQLite}}", "{{Pipeline.BranchReadAndWriteEquipmentWriteSQLServer}}" ],
+          "references" : [ "{{Pipeline.BranchReadAndWriteEquipmentWriteDuckDB}}", "{{Pipeline.BranchReadAndWriteEquipmentWriteSQLite}}", "{{Pipeline.BranchReadAndWriteEquipmentWriteSQLServer}}" ],
           "eventPath" : "",
           "writeReturn" : "ignore"
         },
@@ -1010,7 +1010,7 @@
         "config" : {
           "type" : ".WriteConfig",
           "failureOutputs" : [ ],
-          "references" : [ "{{Pipeline.BranchReadAndWriteEquipmentWriteDuckDB}}", "{{Pipeline.BranchReadAndWriteEquipmentBufferWriteSQLite}}", "{{Pipeline.BranchReadAndWriteEquipmentWriteSQLServer}}" ],
+          "references" : [ "{{Pipeline.BranchReadAndWriteEquipmentWriteDuckDB}}", "{{Pipeline.BranchReadAndWriteEquipmentWriteSQLite}}", "{{Pipeline.BranchReadAndWriteEquipmentWriteSQLServer}}" ],
           "eventPath" : "",
           "writeReturn" : "ignore"
         },
@@ -1044,96 +1044,15 @@
         "type" : "default"
       }
     }, {
-      "name" : "BranchReadAndWriteEquipmentBufferWriteSQLite",
-      "tags" : [ "RawPointChanges" ],
-      "inputStages" : [ "SQLite" ],
-      "stages" : [ {
-        "name" : "SQLite",
-        "display" : {
-          "position" : {
-            "x" : 314,
-            "y" : 0
-          }
-        },
-        "description" : "",
-        "config" : {
-          "type" : ".DynamicWriteConfig",
-          "failureOutputs" : [ ],
-          "connectionReference" : "{{Connection.SQLite_RawPointChanges}}",
-          "eventPath" : "",
-          "connectionType" : "jdbc.sqlite",
-          "qualifier" : {
-            "table" : "RawPointChanges",
-            "writeType" : "insert",
-            "whereColumn" : "",
-            "logAsJSON" : false,
-            "createOption" : "create",
-            "tableCacheInterval" : {
-              "duration" : 1,
-              "units" : "Hours"
-            },
-            "breakupArrays" : false
-          },
-          "qualifierExpression" : "",
-          "writeReturn" : "completion"
-        },
-        "outputs" : [ ]
-      } ],
-      "trackActivity" : false,
-      "queueSize" : 10000,
-      "triggers" : [ {
-        "name" : "CallableTrigger",
-        "display" : {
-          "position" : {
-            "x" : -450,
-            "y" : 0
-          }
-        },
-        "description" : "",
-        "config" : {
-          "type" : ".TriggerCallable",
-          "enabled" : true,
-          "parameters" : {
-            "type" : "EmptyParameters"
-          }
-        }
-      } ],
-      "errorHandler" : {
-        "type" : "default"
-      }
-    }, {
       "name" : "BranchReadAndWriteEquipmentWriteDuckDB",
       "tags" : [ "RawPointChanges" ],
       "inputStages" : [ "DuckDB" ],
       "stages" : [ {
-        "name" : "Checkpoint",
-        "display" : {
-          "position" : {
-            "x" : 1140,
-            "y" : 67
-          }
-        },
-        "description" : "",
-        "config" : {
-          "type" : ".ReadConfig",
-          "failureOutputs" : [ ],
-          "reference" : {
-            "type" : "Input",
-            "name" : "Checkpoint",
-            "path" : "",
-            "params" : { },
-            "connectionName" : "DuckDB_RawPointChanges"
-          },
-          "handleGoodNoData" : false,
-          "goodNoDataOutputs" : [ ]
-        },
-        "outputs" : [ ]
-      }, {
         "name" : "DuckDB",
         "display" : {
           "position" : {
-            "x" : 690,
-            "y" : 67
+            "x" : 240,
+            "y" : 0
           }
         },
         "description" : "",
@@ -1159,6 +1078,29 @@
           "writeReturn" : "completion"
         },
         "outputs" : [ "Checkpoint" ]
+      }, {
+        "name" : "Checkpoint",
+        "display" : {
+          "position" : {
+            "x" : 690,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReadConfig",
+          "failureOutputs" : [ ],
+          "reference" : {
+            "type" : "Input",
+            "name" : "Checkpoint",
+            "path" : "",
+            "params" : { },
+            "connectionName" : "DuckDB_RawPointChanges"
+          },
+          "handleGoodNoData" : false,
+          "goodNoDataOutputs" : [ ]
+        },
+        "outputs" : [ ]
       } ],
       "trackActivity" : false,
       "queueSize" : 10000,
@@ -1207,6 +1149,64 @@
             "whereColumn" : "",
             "logAsJSON" : false,
             "createOption" : "off",
+            "tableCacheInterval" : {
+              "duration" : 1,
+              "units" : "Hours"
+            },
+            "breakupArrays" : false
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ ]
+      } ],
+      "trackActivity" : false,
+      "queueSize" : 10000,
+      "triggers" : [ {
+        "name" : "CallableTrigger",
+        "display" : {
+          "position" : {
+            "x" : -450,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".TriggerCallable",
+          "enabled" : true,
+          "parameters" : {
+            "type" : "EmptyParameters"
+          }
+        }
+      } ],
+      "errorHandler" : {
+        "type" : "default"
+      }
+    }, {
+      "name" : "BranchReadAndWriteEquipmentWriteSQLite",
+      "tags" : [ "RawPointChanges" ],
+      "inputStages" : [ "SQLite" ],
+      "stages" : [ {
+        "name" : "SQLite",
+        "display" : {
+          "position" : {
+            "x" : 314,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.SQLite_RawPointChanges}}",
+          "eventPath" : "",
+          "connectionType" : "jdbc.sqlite",
+          "qualifier" : {
+            "table" : "RawPointChanges",
+            "writeType" : "insert",
+            "whereColumn" : "",
+            "logAsJSON" : false,
+            "createOption" : "create",
             "tableCacheInterval" : {
               "duration" : 1,
               "units" : "Hours"
