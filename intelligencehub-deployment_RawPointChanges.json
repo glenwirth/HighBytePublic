@@ -857,7 +857,7 @@
         "description" : "",
         "config" : {
           "type" : ".TriggerEvent",
-          "enabled" : false,
+          "enabled" : true,
           "reference" : {
             "type" : "Input",
             "name" : "Equipment01",
@@ -943,7 +943,7 @@
         "description" : "",
         "config" : {
           "type" : ".TriggerEvent",
-          "enabled" : false,
+          "enabled" : true,
           "reference" : {
             "type" : "Input",
             "name" : "Equipment02",
@@ -1029,7 +1029,7 @@
         "description" : "",
         "config" : {
           "type" : ".TriggerEvent",
-          "enabled" : false,
+          "enabled" : true,
           "reference" : {
             "type" : "Input",
             "name" : "Equipment03",
@@ -1223,7 +1223,7 @@
     }, {
       "name" : "BranchReadAndWriteEquipmentBufferWriteSQLite",
       "tags" : [ "RawPointChanges" ],
-      "inputStages" : [ "SQLite" ],
+      "inputStages" : [ "SizedBuffer" ],
       "stages" : [ {
         "name" : "SQLite",
         "display" : {
@@ -1255,6 +1255,25 @@
           "writeReturn" : "completion"
         },
         "outputs" : [ ]
+      }, {
+        "name" : "SizedBuffer",
+        "display" : {
+          "position" : {
+            "x" : 84,
+            "y" : 149
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".SizedBufferConfig",
+          "windowExpression" : "",
+          "windowSize" : 10000,
+          "timeout" : {
+            "duration" : 10,
+            "units" : "Seconds"
+          }
+        },
+        "outputs" : [ "SQLite" ]
       } ],
       "trackActivity" : false,
       "queueSize" : 10000,
