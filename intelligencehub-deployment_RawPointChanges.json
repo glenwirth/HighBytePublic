@@ -9,33 +9,6 @@
   "project" : {
     "version" : 16,
     "connections" : [ {
-      "name" : "CSV_RawPointChanges",
-      "type" : "file.csv",
-      "tags" : [ "RawPointChanges" ],
-      "writes" : {
-        "flattenModeledValues" : false
-      },
-      "writeThrottle" : {
-        "enabled" : false,
-        "maxBatchSizePerTarget" : 1000,
-        "batchDelay" : {
-          "duration" : 20,
-          "units" : "Milliseconds"
-        }
-      },
-      "subscriptions" : { },
-      "storeForward" : {
-        "enabled" : false,
-        "maxEntries" : 100,
-        "waitOnFailureInterval" : {
-          "duration" : 1,
-          "units" : "Seconds"
-        }
-      },
-      "settings" : {
-        "directory" : "../appData"
-      }
-    }, {
       "name" : "DuckDB_RawPointChanges",
       "type" : "jdbc",
       "description" : "This Connection enables the query of local parquet files and supports the PI Point historical backfill solution.",
@@ -70,6 +43,37 @@
         "database" : "",
         "port" : "0",
         "host" : "NONE"
+      }
+    }, {
+      "name" : "File_RawPointChanges",
+      "type" : "file",
+      "tags" : [ "RawPointChanges" ],
+      "writes" : {
+        "flattenModeledValues" : false
+      },
+      "writeThrottle" : {
+        "enabled" : false,
+        "maxBatchSizePerTarget" : 1000,
+        "batchDelay" : {
+          "duration" : 20,
+          "units" : "Milliseconds"
+        }
+      },
+      "subscriptions" : { },
+      "storeForward" : {
+        "enabled" : false,
+        "maxEntries" : 100,
+        "waitOnFailureInterval" : {
+          "duration" : 1,
+          "units" : "Seconds"
+        }
+      },
+      "settings" : {
+        "communicationProtocol" : {
+          "type" : "FILE_PROTOCOL",
+          "options" : { }
+        },
+        "directory" : "../appData"
       }
     }, {
       "name" : "OPC_Scale",
@@ -786,6 +790,129 @@
       "instances" : [ ]
     },
     "pipelines" : [ {
+      "name" : "BranchReadAndWriteEquipment01ToDuckDB",
+      "tags" : [ "RawPointChanges" ],
+      "inputStages" : [ "_SysAnd_Stats" ],
+      "stages" : [ {
+        "name" : "_SysAnd_Stats",
+        "display" : {
+          "position" : {
+            "x" : 240,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".AttributeFilterConfig",
+          "filterOption" : "exclude",
+          "filterList" : [ {
+            "filterType" : "exactPathFilter",
+            "filterText" : "_System"
+          }, {
+            "filterType" : "exactPathFilter",
+            "filterText" : "_Statistics"
+          } ],
+          "retainAsMetadata" : false,
+          "metadataKey" : "filtered"
+        },
+        "outputs" : [ "SQLFormat" ]
+      }, {
+        "name" : "SQLFormat",
+        "display" : {
+          "position" : {
+            "x" : 704,
+            "y" : -16
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JSONataTransformConfig",
+          "transformExpression" : "[event.value.*.*.{\r\n\"pointName\": \"Glen.\" & _tagName,\r\n\"valueNumber\": value,\r\n\"time\": $fromMillis(_tagTimestamp)\r\n}]"
+        },
+        "outputs" : [ "DuckDB" ]
+      }, {
+        "name" : "DuckDB",
+        "display" : {
+          "position" : {
+            "x" : 1168,
+            "y" : -21
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.DuckDB_RawPointChanges}}",
+          "eventPath" : "",
+          "connectionType" : "jdbc",
+          "qualifier" : {
+            "table" : "RawPointChanges",
+            "writeType" : "insert",
+            "whereColumn" : "",
+            "logAsJSON" : false,
+            "createOption" : "off",
+            "tableCacheInterval" : {
+              "duration" : 1,
+              "units" : "Hours"
+            },
+            "breakupArrays" : false
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "Checkpoint" ]
+      }, {
+        "name" : "Checkpoint",
+        "display" : {
+          "position" : {
+            "x" : 1618,
+            "y" : -21
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReadConfig",
+          "failureOutputs" : [ ],
+          "reference" : {
+            "type" : "Input",
+            "name" : "Checkpoint",
+            "path" : "",
+            "params" : { },
+            "connectionName" : "DuckDB_RawPointChanges"
+          },
+          "handleGoodNoData" : false,
+          "goodNoDataOutputs" : [ ]
+        },
+        "outputs" : [ ]
+      } ],
+      "trackActivity" : false,
+      "queueSize" : 10000,
+      "triggers" : [ {
+        "name" : "Kepware",
+        "display" : {
+          "position" : {
+            "x" : -422,
+            "y" : -254
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".TriggerEvent",
+          "enabled" : true,
+          "reference" : {
+            "type" : "Input",
+            "name" : "Equipment01",
+            "path" : "",
+            "params" : { },
+            "connectionName" : "OPC_Scale"
+          },
+          "outputMode" : "COMPRESSED"
+        }
+      } ],
+      "errorHandler" : {
+        "type" : "default"
+      }
+    }, {
       "name" : "BranchReadAndWriteEquipment01ToPipelines",
       "tags" : [ "RawPointChanges" ],
       "inputStages" : [ "_SysAnd_Stats" ],
@@ -857,10 +984,133 @@
         "description" : "",
         "config" : {
           "type" : ".TriggerEvent",
-          "enabled" : true,
+          "enabled" : false,
           "reference" : {
             "type" : "Input",
             "name" : "Equipment01",
+            "path" : "",
+            "params" : { },
+            "connectionName" : "OPC_Scale"
+          },
+          "outputMode" : "COMPRESSED"
+        }
+      } ],
+      "errorHandler" : {
+        "type" : "default"
+      }
+    }, {
+      "name" : "BranchReadAndWriteEquipment02ToDuckDB",
+      "tags" : [ "RawPointChanges" ],
+      "inputStages" : [ "_SysAnd_Stats" ],
+      "stages" : [ {
+        "name" : "_SysAnd_Stats",
+        "display" : {
+          "position" : {
+            "x" : 240,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".AttributeFilterConfig",
+          "filterOption" : "exclude",
+          "filterList" : [ {
+            "filterType" : "exactPathFilter",
+            "filterText" : "_System"
+          }, {
+            "filterType" : "exactPathFilter",
+            "filterText" : "_Statistics"
+          } ],
+          "retainAsMetadata" : false,
+          "metadataKey" : "filtered"
+        },
+        "outputs" : [ "SQLFormat" ]
+      }, {
+        "name" : "SQLFormat",
+        "display" : {
+          "position" : {
+            "x" : 704,
+            "y" : -16
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JSONataTransformConfig",
+          "transformExpression" : "[event.value.*.*.{\r\n\"pointName\": \"Glen.\" & _tagName,\r\n\"valueNumber\": value,\r\n\"time\": $fromMillis(_tagTimestamp)\r\n}]"
+        },
+        "outputs" : [ "DuckDB" ]
+      }, {
+        "name" : "DuckDB",
+        "display" : {
+          "position" : {
+            "x" : 1168,
+            "y" : -21
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.DuckDB_RawPointChanges}}",
+          "eventPath" : "",
+          "connectionType" : "jdbc",
+          "qualifier" : {
+            "table" : "RawPointChanges",
+            "writeType" : "insert",
+            "whereColumn" : "",
+            "logAsJSON" : false,
+            "createOption" : "off",
+            "tableCacheInterval" : {
+              "duration" : 1,
+              "units" : "Hours"
+            },
+            "breakupArrays" : false
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "Checkpoint" ]
+      }, {
+        "name" : "Checkpoint",
+        "display" : {
+          "position" : {
+            "x" : 1618,
+            "y" : -21
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReadConfig",
+          "failureOutputs" : [ ],
+          "reference" : {
+            "type" : "Input",
+            "name" : "Checkpoint",
+            "path" : "",
+            "params" : { },
+            "connectionName" : "DuckDB_RawPointChanges"
+          },
+          "handleGoodNoData" : false,
+          "goodNoDataOutputs" : [ ]
+        },
+        "outputs" : [ ]
+      } ],
+      "trackActivity" : false,
+      "queueSize" : 10000,
+      "triggers" : [ {
+        "name" : "Kepware",
+        "display" : {
+          "position" : {
+            "x" : -422,
+            "y" : -254
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".TriggerEvent",
+          "enabled" : true,
+          "reference" : {
+            "type" : "Input",
+            "name" : "Equipment02",
             "path" : "",
             "params" : { },
             "connectionName" : "OPC_Scale"
@@ -943,10 +1193,133 @@
         "description" : "",
         "config" : {
           "type" : ".TriggerEvent",
-          "enabled" : true,
+          "enabled" : false,
           "reference" : {
             "type" : "Input",
             "name" : "Equipment02",
+            "path" : "",
+            "params" : { },
+            "connectionName" : "OPC_Scale"
+          },
+          "outputMode" : "COMPRESSED"
+        }
+      } ],
+      "errorHandler" : {
+        "type" : "default"
+      }
+    }, {
+      "name" : "BranchReadAndWriteEquipment03ToDuckDB",
+      "tags" : [ "RawPointChanges" ],
+      "inputStages" : [ "_SysAnd_Stats" ],
+      "stages" : [ {
+        "name" : "_SysAnd_Stats",
+        "display" : {
+          "position" : {
+            "x" : 240,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".AttributeFilterConfig",
+          "filterOption" : "exclude",
+          "filterList" : [ {
+            "filterType" : "exactPathFilter",
+            "filterText" : "_System"
+          }, {
+            "filterType" : "exactPathFilter",
+            "filterText" : "_Statistics"
+          } ],
+          "retainAsMetadata" : false,
+          "metadataKey" : "filtered"
+        },
+        "outputs" : [ "SQLFormat" ]
+      }, {
+        "name" : "SQLFormat",
+        "display" : {
+          "position" : {
+            "x" : 704,
+            "y" : -16
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JSONataTransformConfig",
+          "transformExpression" : "[event.value.*.*.{\r\n\"pointName\": \"Glen.\" & _tagName,\r\n\"valueNumber\": value,\r\n\"time\": $fromMillis(_tagTimestamp)\r\n}]"
+        },
+        "outputs" : [ "DuckDB" ]
+      }, {
+        "name" : "DuckDB",
+        "display" : {
+          "position" : {
+            "x" : 1168,
+            "y" : -21
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.DuckDB_RawPointChanges}}",
+          "eventPath" : "",
+          "connectionType" : "jdbc",
+          "qualifier" : {
+            "table" : "RawPointChanges",
+            "writeType" : "insert",
+            "whereColumn" : "",
+            "logAsJSON" : false,
+            "createOption" : "off",
+            "tableCacheInterval" : {
+              "duration" : 1,
+              "units" : "Hours"
+            },
+            "breakupArrays" : false
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ "Checkpoint" ]
+      }, {
+        "name" : "Checkpoint",
+        "display" : {
+          "position" : {
+            "x" : 1618,
+            "y" : -21
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".ReadConfig",
+          "failureOutputs" : [ ],
+          "reference" : {
+            "type" : "Input",
+            "name" : "Checkpoint",
+            "path" : "",
+            "params" : { },
+            "connectionName" : "DuckDB_RawPointChanges"
+          },
+          "handleGoodNoData" : false,
+          "goodNoDataOutputs" : [ ]
+        },
+        "outputs" : [ ]
+      } ],
+      "trackActivity" : false,
+      "queueSize" : 10000,
+      "triggers" : [ {
+        "name" : "Kepware",
+        "display" : {
+          "position" : {
+            "x" : -422,
+            "y" : -254
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".TriggerEvent",
+          "enabled" : true,
+          "reference" : {
+            "type" : "Input",
+            "name" : "Equipment03",
             "path" : "",
             "params" : { },
             "connectionName" : "OPC_Scale"
@@ -1029,7 +1402,7 @@
         "description" : "",
         "config" : {
           "type" : ".TriggerEvent",
-          "enabled" : true,
+          "enabled" : false,
           "reference" : {
             "type" : "Input",
             "name" : "Equipment03",
@@ -1243,61 +1616,13 @@
     }, {
       "name" : "RawPointChanges",
       "tags" : [ "RawPointChanges" ],
-      "inputStages" : [ "SQLite", "SQLServer", "DuckDB" ],
+      "inputStages" : [ "DuckDB" ],
       "stages" : [ {
-        "name" : "SQLite",
-        "display" : {
-          "position" : {
-            "x" : 236,
-            "y" : -111
-          }
-        },
-        "description" : "",
-        "config" : {
-          "type" : ".ReadConfig",
-          "failureOutputs" : [ ],
-          "reference" : {
-            "type" : "Input",
-            "name" : "GetCountByValueAndEquipment",
-            "path" : "",
-            "params" : { },
-            "connectionName" : "SQLite_RawPointChanges"
-          },
-          "handleGoodNoData" : false,
-          "goodNoDataOutputs" : [ ]
-        },
-        "outputs" : [ ]
-      }, {
-        "name" : "CSV",
-        "display" : {
-          "position" : {
-            "x" : 734,
-            "y" : -9
-          }
-        },
-        "description" : "",
-        "config" : {
-          "type" : ".DynamicWriteConfig",
-          "failureOutputs" : [ ],
-          "connectionReference" : "{{Connection.CSV_RawPointChanges}}",
-          "eventPath" : "",
-          "connectionType" : "file.csv",
-          "qualifier" : {
-            "fileName" : "RawPointChanges.csv",
-            "delimiter" : "",
-            "create" : true,
-            "breakupArrays" : false
-          },
-          "qualifierExpression" : "",
-          "writeReturn" : "ignore"
-        },
-        "outputs" : [ ]
-      }, {
         "name" : "DuckDB",
         "display" : {
           "position" : {
             "x" : 248,
-            "y" : 117
+            "y" : 19
           }
         },
         "description" : "",
@@ -1314,28 +1639,44 @@
           "handleGoodNoData" : false,
           "goodNoDataOutputs" : [ ]
         },
-        "outputs" : [ "CSV" ]
+        "outputs" : [ "CSVFormat" ]
       }, {
-        "name" : "SQLServer",
+        "name" : "CSVFormat",
         "display" : {
           "position" : {
-            "x" : 251,
-            "y" : -378
+            "x" : 698,
+            "y" : -56
           }
         },
         "description" : "",
         "config" : {
-          "type" : ".ReadConfig",
+          "type" : ".CSVFormatConfig",
+          "outgoingType" : "File",
+          "delimiter" : ","
+        },
+        "outputs" : [ "CSV" ]
+      }, {
+        "name" : "CSV",
+        "display" : {
+          "position" : {
+            "x" : 1148,
+            "y" : -56
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".DynamicWriteConfig",
           "failureOutputs" : [ ],
-          "reference" : {
-            "type" : "Input",
-            "name" : "GetCountByValueAndEquipment",
-            "path" : "",
-            "params" : { },
-            "connectionName" : "SQLServer_Local"
+          "connectionReference" : "{{Connection.File_RawPointChanges}}",
+          "eventPath" : "",
+          "connectionType" : "file",
+          "qualifier" : {
+            "type" : "write",
+            "fileName" : "RawPointChanges.csv",
+            "breakupArrays" : false
           },
-          "handleGoodNoData" : false,
-          "goodNoDataOutputs" : [ ]
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
         },
         "outputs" : [ ]
       } ],
