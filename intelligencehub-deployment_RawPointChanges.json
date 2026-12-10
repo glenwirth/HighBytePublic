@@ -150,8 +150,8 @@
           "type" : "Encrypted",
           "value" : {
             "keyId" : "oIqFVEWyRpXE+1JXkyif8A==",
-            "iv" : "NMleLapianfItZT6b1onzg==",
-            "ciphertext" : "1SxjbhSrc+VyN2lhws1ERD6JziqP3hthuC+j/ixyCdk="
+            "iv" : "lHhiNiK5KJGpIFkZOjtGag==",
+            "ciphertext" : "ABpKVW0NPLICLRI5vl7VI2zscaeP3BSmbtEUPuxeK98="
           }
         },
         "host" : "localhost",
@@ -786,7 +786,7 @@
       "instances" : [ ]
     },
     "pipelines" : [ {
-      "name" : "BranchReadAndWriteEquipment01ToBufferWrite",
+      "name" : "BranchReadAndWriteEquipment01ToPipelines",
       "tags" : [ "RawPointChanges" ],
       "inputStages" : [ "_SysAnd_Stats" ],
       "stages" : [ {
@@ -825,9 +825,9 @@
           "type" : ".JSONataTransformConfig",
           "transformExpression" : "[event.value.*.*.{\r\n\"pointName\": \"Glen.\" & _tagName,\r\n\"valueNumber\": value,\r\n\"time\": $fromMillis(_tagTimestamp)\r\n}]"
         },
-        "outputs" : [ "BufferWrite" ]
+        "outputs" : [ "Pipelines" ]
       }, {
-        "name" : "BufferWrite",
+        "name" : "Pipelines",
         "display" : {
           "position" : {
             "x" : 1150,
@@ -838,7 +838,7 @@
         "config" : {
           "type" : ".WriteConfig",
           "failureOutputs" : [ ],
-          "references" : [ "{{Pipeline.BranchReadAndWriteEquipmentBufferWriteDuckDB}}", "{{Pipeline.BranchReadAndWriteEquipmentBufferWriteSQLite}}", "{{Pipeline.BranchReadAndWriteEquipmentBufferWriteSQLServer}}" ],
+          "references" : [ "{{Pipeline.BranchReadAndWriteEquipmentWriteDuckDB}}", "{{Pipeline.BranchReadAndWriteEquipmentBufferWriteSQLite}}", "{{Pipeline.BranchReadAndWriteEquipmentWriteSQLServer}}" ],
           "eventPath" : "",
           "writeReturn" : "ignore"
         },
@@ -872,7 +872,7 @@
         "type" : "default"
       }
     }, {
-      "name" : "BranchReadAndWriteEquipment02ToBufferWrite",
+      "name" : "BranchReadAndWriteEquipment02ToPipelines",
       "tags" : [ "RawPointChanges" ],
       "inputStages" : [ "_SysAnd_Stats" ],
       "stages" : [ {
@@ -911,9 +911,9 @@
           "type" : ".JSONataTransformConfig",
           "transformExpression" : "[event.value.*.*.{\r\n\"pointName\": \"Glen.\" & _tagName,\r\n\"valueNumber\": value,\r\n\"time\": $fromMillis(_tagTimestamp)\r\n}]"
         },
-        "outputs" : [ "BufferWrite" ]
+        "outputs" : [ "Pipelines" ]
       }, {
-        "name" : "BufferWrite",
+        "name" : "Pipelines",
         "display" : {
           "position" : {
             "x" : 1150,
@@ -924,7 +924,7 @@
         "config" : {
           "type" : ".WriteConfig",
           "failureOutputs" : [ ],
-          "references" : [ "{{Pipeline.BranchReadAndWriteEquipmentBufferWriteDuckDB}}", "{{Pipeline.BranchReadAndWriteEquipmentBufferWriteSQLite}}", "{{Pipeline.BranchReadAndWriteEquipmentBufferWriteSQLServer}}" ],
+          "references" : [ "{{Pipeline.BranchReadAndWriteEquipmentWriteDuckDB}}", "{{Pipeline.BranchReadAndWriteEquipmentBufferWriteSQLite}}", "{{Pipeline.BranchReadAndWriteEquipmentWriteSQLServer}}" ],
           "eventPath" : "",
           "writeReturn" : "ignore"
         },
@@ -937,7 +937,7 @@
         "display" : {
           "position" : {
             "x" : -422,
-            "y" : -255
+            "y" : -254
           }
         },
         "description" : "",
@@ -958,7 +958,7 @@
         "type" : "default"
       }
     }, {
-      "name" : "BranchReadAndWriteEquipment03ToBufferWrite",
+      "name" : "BranchReadAndWriteEquipment03ToPipelines",
       "tags" : [ "RawPointChanges" ],
       "inputStages" : [ "_SysAnd_Stats" ],
       "stages" : [ {
@@ -997,9 +997,9 @@
           "type" : ".JSONataTransformConfig",
           "transformExpression" : "[event.value.*.*.{\r\n\"pointName\": \"Glen.\" & _tagName,\r\n\"valueNumber\": value,\r\n\"time\": $fromMillis(_tagTimestamp)\r\n}]"
         },
-        "outputs" : [ "BufferWrite" ]
+        "outputs" : [ "Pipelines" ]
       }, {
-        "name" : "BufferWrite",
+        "name" : "Pipelines",
         "display" : {
           "position" : {
             "x" : 1150,
@@ -1010,7 +1010,7 @@
         "config" : {
           "type" : ".WriteConfig",
           "failureOutputs" : [ ],
-          "references" : [ "{{Pipeline.BranchReadAndWriteEquipmentBufferWriteDuckDB}}", "{{Pipeline.BranchReadAndWriteEquipmentBufferWriteSQLite}}", "{{Pipeline.BranchReadAndWriteEquipmentBufferWriteSQLServer}}" ],
+          "references" : [ "{{Pipeline.BranchReadAndWriteEquipmentWriteDuckDB}}", "{{Pipeline.BranchReadAndWriteEquipmentBufferWriteSQLite}}", "{{Pipeline.BranchReadAndWriteEquipmentWriteSQLServer}}" ],
           "eventPath" : "",
           "writeReturn" : "ignore"
         },
@@ -1023,7 +1023,7 @@
         "display" : {
           "position" : {
             "x" : -422,
-            "y" : -255
+            "y" : -254
           }
         },
         "description" : "",
@@ -1044,29 +1044,68 @@
         "type" : "default"
       }
     }, {
-      "name" : "BranchReadAndWriteEquipmentBufferWriteDuckDB",
+      "name" : "BranchReadAndWriteEquipmentBufferWriteSQLite",
       "tags" : [ "RawPointChanges" ],
-      "inputStages" : [ "SizedBuffer" ],
+      "inputStages" : [ "SQLite" ],
       "stages" : [ {
-        "name" : "SizedBuffer",
+        "name" : "SQLite",
         "display" : {
           "position" : {
-            "x" : 240,
+            "x" : 314,
             "y" : 0
           }
         },
         "description" : "",
         "config" : {
-          "type" : ".SizedBufferConfig",
-          "windowExpression" : "",
-          "windowSize" : 1000,
-          "timeout" : {
-            "duration" : 10,
-            "units" : "Seconds"
+          "type" : ".DynamicWriteConfig",
+          "failureOutputs" : [ ],
+          "connectionReference" : "{{Connection.SQLite_RawPointChanges}}",
+          "eventPath" : "",
+          "connectionType" : "jdbc.sqlite",
+          "qualifier" : {
+            "table" : "RawPointChanges",
+            "writeType" : "insert",
+            "whereColumn" : "",
+            "logAsJSON" : false,
+            "createOption" : "create",
+            "tableCacheInterval" : {
+              "duration" : 1,
+              "units" : "Hours"
+            },
+            "breakupArrays" : false
+          },
+          "qualifierExpression" : "",
+          "writeReturn" : "completion"
+        },
+        "outputs" : [ ]
+      } ],
+      "trackActivity" : false,
+      "queueSize" : 10000,
+      "triggers" : [ {
+        "name" : "CallableTrigger",
+        "display" : {
+          "position" : {
+            "x" : -450,
+            "y" : 0
           }
         },
-        "outputs" : [ "DuckDB" ]
-      }, {
+        "description" : "",
+        "config" : {
+          "type" : ".TriggerCallable",
+          "enabled" : true,
+          "parameters" : {
+            "type" : "EmptyParameters"
+          }
+        }
+      } ],
+      "errorHandler" : {
+        "type" : "default"
+      }
+    }, {
+      "name" : "BranchReadAndWriteEquipmentWriteDuckDB",
+      "tags" : [ "RawPointChanges" ],
+      "inputStages" : [ "DuckDB" ],
+      "stages" : [ {
         "name" : "Checkpoint",
         "display" : {
           "position" : {
@@ -1144,29 +1183,10 @@
         "type" : "default"
       }
     }, {
-      "name" : "BranchReadAndWriteEquipmentBufferWriteSQLServer",
+      "name" : "BranchReadAndWriteEquipmentWriteSQLServer",
       "tags" : [ "RawPointChanges" ],
-      "inputStages" : [ "SizedBuffer" ],
+      "inputStages" : [ "SQLServer" ],
       "stages" : [ {
-        "name" : "SizedBuffer",
-        "display" : {
-          "position" : {
-            "x" : 240,
-            "y" : 0
-          }
-        },
-        "description" : "",
-        "config" : {
-          "type" : ".SizedBufferConfig",
-          "windowExpression" : "",
-          "windowSize" : 1000,
-          "timeout" : {
-            "duration" : 10,
-            "units" : "Seconds"
-          }
-        },
-        "outputs" : [ "SQLServer" ]
-      }, {
         "name" : "SQLServer",
         "display" : {
           "position" : {
@@ -1197,83 +1217,6 @@
           "writeReturn" : "completion"
         },
         "outputs" : [ ]
-      } ],
-      "trackActivity" : false,
-      "queueSize" : 10000,
-      "triggers" : [ {
-        "name" : "CallableTrigger",
-        "display" : {
-          "position" : {
-            "x" : -450,
-            "y" : 0
-          }
-        },
-        "description" : "",
-        "config" : {
-          "type" : ".TriggerCallable",
-          "enabled" : true,
-          "parameters" : {
-            "type" : "EmptyParameters"
-          }
-        }
-      } ],
-      "errorHandler" : {
-        "type" : "default"
-      }
-    }, {
-      "name" : "BranchReadAndWriteEquipmentBufferWriteSQLite",
-      "tags" : [ "RawPointChanges" ],
-      "inputStages" : [ "SizedBuffer" ],
-      "stages" : [ {
-        "name" : "SQLite",
-        "display" : {
-          "position" : {
-            "x" : 314,
-            "y" : 0
-          }
-        },
-        "description" : "",
-        "config" : {
-          "type" : ".DynamicWriteConfig",
-          "failureOutputs" : [ ],
-          "connectionReference" : "{{Connection.SQLite_RawPointChanges}}",
-          "eventPath" : "",
-          "connectionType" : "jdbc.sqlite",
-          "qualifier" : {
-            "table" : "RawPointChanges",
-            "writeType" : "insert",
-            "whereColumn" : "",
-            "logAsJSON" : false,
-            "createOption" : "create",
-            "tableCacheInterval" : {
-              "duration" : 1,
-              "units" : "Hours"
-            },
-            "breakupArrays" : false
-          },
-          "qualifierExpression" : "",
-          "writeReturn" : "completion"
-        },
-        "outputs" : [ ]
-      }, {
-        "name" : "SizedBuffer",
-        "display" : {
-          "position" : {
-            "x" : 84,
-            "y" : 149
-          }
-        },
-        "description" : "",
-        "config" : {
-          "type" : ".SizedBufferConfig",
-          "windowExpression" : "",
-          "windowSize" : 10000,
-          "timeout" : {
-            "duration" : 10,
-            "units" : "Seconds"
-          }
-        },
-        "outputs" : [ "SQLite" ]
       } ],
       "trackActivity" : false,
       "queueSize" : 10000,
