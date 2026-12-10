@@ -1190,8 +1190,8 @@
         "name" : "SQLServer",
         "display" : {
           "position" : {
-            "x" : 683,
-            "y" : -237
+            "x" : 240,
+            "y" : 0
           }
         },
         "description" : "",
