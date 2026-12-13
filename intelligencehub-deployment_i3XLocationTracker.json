@@ -6,6 +6,10 @@
     "build" : "2026.11.3.3",
     "stage" : "Release"
   },
+  "license" : {
+    "signature" : "l9u9WFyNqtDTh2GuES4f1+RYM02/3N4p+DnrLPFLXqVq71dk+h3r519sGJoojWVz6xWxikKmP4ThAHr06fh1AJ2d+liQ76kYJExt9HRTOHaKHZByOExpy5OILL+4FZIWslQCluoakr0iEcnprfnBdK2RDREtDZhlMO0Rj+cfHjGDzIMdyNtjzO5o1J+JMvYXfjC+Kj8oEG5UzgYAQ4OaXw14TcKEifNHyYnoLYIYBOKJ6zdU39cRoW1NR38yNDRrh0xZhynHXTbM2NGoc8PCVBqzbnPjTOXkYl61w407fK7elaKxpLOWuDPR+v/IrZF8YKxnA/JWaTyGP6rTig/6MQ==",
+    "license" : "{\"licenseVersion\":1,\"licenseNumber\":\"5357685661\",\"companyName\":\"HighByte\",\"startDate\":\"2023-01-01\",\"endDate\":\"2026-12-31\",\"entitlements\":[\"product_hb_trial\"],\"productVersion\":\"\"}"
+  },
   "project" : {
     "version" : 15,
     "connections" : [ {
@@ -291,39 +295,6 @@
           "required" : false,
           "array" : false,
           "defaultValue" : "NONE",
-          "internalType" : {
-            "variant" : "String"
-          }
-        } ],
-        "modelVersion" : ""
-      }, {
-        "name" : "WriteResults",
-        "description" : "Created from payload:\nAnyValue(type=ComplexData, value={\"elementId\":\"string\",\"success\":true,\"message\":\"\"})",
-        "tags" : [ "i3X", "i3XLocationTracker" ],
-        "attributes" : [ {
-          "attributeType" : "Internal",
-          "name" : "elementId",
-          "nullable" : false,
-          "required" : false,
-          "array" : false,
-          "internalType" : {
-            "variant" : "String"
-          }
-        }, {
-          "attributeType" : "Internal",
-          "name" : "success",
-          "nullable" : false,
-          "required" : false,
-          "array" : false,
-          "internalType" : {
-            "variant" : "Boolean"
-          }
-        }, {
-          "attributeType" : "Internal",
-          "name" : "message",
-          "nullable" : false,
-          "required" : false,
-          "array" : false,
           "internalType" : {
             "variant" : "String"
           }
@@ -5425,7 +5396,10 @@
           "type" : "Empty"
         },
         "writePipeline" : {
-          "type" : "Empty"
+          "type" : "Pipeline",
+          "name" : "i3XWrites_MQTTTopic",
+          "path" : "",
+          "params" : { }
         }
       }
     }
@@ -5438,6 +5412,205 @@
     } ],
     "hubs" : [ ]
   },
+  "accessControl" : {
+    "apiKeys" : [ {
+      "friendlyName" : "i3X",
+      "expiration" : 1820275199000,
+      "version" : 1,
+      "algorithm" : "SHA-256",
+      "user" : "administrator",
+      "hash" : "rg9s6jIhLhQ47ocsnJ9l1EF8ALR8Q3vPPlP+9Obj7yM="
+    } ],
+    "version" : 0,
+    "roles" : [ {
+      "name" : "admin",
+      "policyVersion" : 1,
+      "claims" : [ {
+        "resources" : [ "*" ],
+        "actions" : [ "*" ]
+      } ],
+      "aliases" : [ ]
+    }, {
+      "name" : "default",
+      "policyVersion" : 1,
+      "claims" : [ {
+        "resources" : [ "*" ],
+        "actions" : [ "read" ]
+      }, {
+        "resources" : [ "connection", "instance", "pipeline" ],
+        "actions" : [ "*" ]
+      } ],
+      "aliases" : [ ]
+    } ],
+    "users" : [ {
+      "name" : "administrator",
+      "credentials" : {
+        "salt" : "0Sz1egXX2/B68LLL7mpYRg==",
+        "hashedPassword" : "br0JKid/ALwPxepcsrQEbLemN0CNRac6Fq380dyue3tiBNdDuppJrjXqF3GGe52jxaS9XuSlbmX7iOQIIwpGyQ=="
+      },
+      "policyVersion" : 1,
+      "roles" : [ "admin" ],
+      "claims" : [ ]
+    } ]
+  },
+  "system" : {
+    "version" : 0,
+    "variables" : [ ],
+    "secrets" : [ {
+      "type" : "Encrypted",
+      "name" : "i3X",
+      "value" : {
+        "keyId" : "oIqFVEWyRpXE+1JXkyif8A==",
+        "iv" : "zJu6fVJMUmaOPr10YhZWWw==",
+        "ciphertext" : "ePNMUG/lkusbYVdurYp0XrDGAb4ds5CAWmfVU+0muC+wWBB7+hcanTRaRFwIvObp4dzDTFrUMqW1r+OYCHcMNQ=="
+      }
+    } ],
+    "certificates" : [ {
+      "alias" : "ssl-certificate-private-key",
+      "chain" : "MIIEQjCCAyqgAwIBAgIJAIEXCplYqLaRMA0GCSqGSIb3DQEBCwUAME8xLjAsBgNVBAMMJUhpZ2hCeXRlL0ludGVsbGlnZW5jZUh1YkBkNDRhNGJjNDY4OTUxEDAOBgNVBAoMB1Vua25vd24xCzAJBgNVBAYTAlVTMB4XDTI2MDkwNTE1MTQzNloXDTMxMDkwNDE1MTQzNlowTzEuMCwGA1UEAwwlSGlnaEJ5dGUvSW50ZWxsaWdlbmNlSHViQGQ0NGE0YmM0Njg5NTEQMA4GA1UECgwHVW5rbm93bjELMAkGA1UEBhMCVVMwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQCkh/RA76MkyV9oia9A4O/8U0MNS3JZRn1zGmdpU+uFX2dDb786sM/GUE8zVRSx6zBw6bOC8QD2uIG7mm9DoczH5mIJ4KqHvmKw0UkHB1Qtsq8sKKm2ZwEpgf4E8RkxqY0rPe5qZ7ipSojcdsi8GusWEdYURvQ0JykwFVtRUwwi4kQJ5XPF4NwRqhH5zKbqoU7E676Sk7zH73ylz4ETb8SjnohBPgAq/bRFLKiTu7DMLOxFc0w40LduH4yyQ05lFfcRabre8BA3w4btqaBmmV0ZA8ml8CozCZRsiPQNU0Tbeg+XbGvOB7VLCBh/nfPbsDOwF+DPlrKSNT+q/tkuxa8dAgMBAAGjggEfMIIBGzBCBgNVHREEOzA5hil1cm46ZDQ0YTRiYzQ2ODk1OkhpZ2hCeXRlOkludGVsbGlnZW5jZUh1YoIMZDQ0YTRiYzQ2ODk1MAsGA1UdDwQEAwIC9DAdBgNVHSUEFjAUBggrBgEFBQcDAQYIKwYBBQUHAwIwCQYDVR0TBAIwADAdBgNVHQ4EFgQUf33FG/d7sOafRycmOoAAJrusRzowfwYDVR0jBHgwdoAUf33FG/d7sOafRycmOoAAJrusRzqhU6RRME8xLjAsBgNVBAMMJUhpZ2hCeXRlL0ludGVsbGlnZW5jZUh1YkBkNDRhNGJjNDY4OTUxEDAOBgNVBAoMB1Vua25vd24xCzAJBgNVBAYTAlVTggkAgRcKmViotpEwDQYJKoZIhvcNAQELBQADggEBABkfh9pUVS2NwPOiqeR23SHlGneW6u9UJ+U0Pmb7Oq4I8ziTgbd18w0zzYaZ62PPQqYeZmngZQewiG+XUHoHnUKsVEK0o3uDoc9sOc8Fgh+mPsCFlIFZT//S75+0Yhlwonyk8KO38/fYzniBvsdVhpB5cZdbHplqRhwaHxxs1+r9+8/ETwnSiKlKsaIYI+5xjMva+6Cgb93zmRmEsKEWe2zxgBlp/ztvcJ+kof2N+WI07Z/+n0FIh9jZK/kmyZyiA7/8TlTgqNAK+WGmNqkiobnDIKam+8VyR25j6jgrDq4NwvX03orIMv88RcJJV+XawKw0hUNFwoGY7n/IVj054kc=",
+      "encryptKey" : {
+        "type" : "Encrypted",
+        "value" : {
+          "keyId" : "oIqFVEWyRpXE+1JXkyif8A==",
+          "iv" : "B0vbpaIXq2wd6YBFGAwjhA==",
+          "ciphertext" : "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"
+        }
+      }
+    }, {
+      "alias" : "app-certificate-private-key",
+      "chain" : "MIIEQDCCAyigAwIBAgIIdBD0pAiUNB0wDQYJKoZIhvcNAQELBQAwTzEuMCwGA1UEAwwlSGlnaEJ5dGUvSW50ZWxsaWdlbmNlSHViQGQ0NGE0YmM0Njg5NTEQMA4GA1UECgwHVW5rbm93bjELMAkGA1UEBhMCVVMwHhcNMjYwOTA1MTUxNjExWhcNMzEwOTA0MTUxNjExWjBPMS4wLAYDVQQDDCVIaWdoQnl0ZS9JbnRlbGxpZ2VuY2VIdWJAZDQ0YTRiYzQ2ODk1MRAwDgYDVQQKDAdVbmtub3duMQswCQYDVQQGEwJVUzCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAK6WSfGQcAPIQ+64duo0XCDvZoqOoK09lYPRzOo1VsVAHxiRHp9V3potVWIdjwT4Yw1j4kNDsA6L0GyrsBJc/lzMMk/j/Szw1qizovm42r1Z+nigpw1yJCtzzrhR1+JzkeyZ0J+iZ1ixKUO+S75Nj675411HtcUMKt7+fhp7n5tyTbzpxYATJ56s+DMDQgVSHayFwt3CaIyDE2FD5sJArn3LLqkOqs7+bQ8W+34PFBfrm6Gv972YWenaWnc/x1lwycswrz9xs5TMIxvWF9H9TDHTHn69OnJ7yleaR406OfBJku5ecC4sz3rBxdVeGr4fbJSZtu1iJ1jSSN1DwIBv/RUCAwEAAaOCAR4wggEaMEIGA1UdEQQ7MDmGKXVybjpkNDRhNGJjNDY4OTU6SGlnaEJ5dGU6SW50ZWxsaWdlbmNlSHViggxkNDRhNGJjNDY4OTUwCwYDVR0PBAQDAgL0MB0GA1UdJQQWMBQGCCsGAQUFBwMBBggrBgEFBQcDAjAJBgNVHRMEAjAAMB0GA1UdDgQWBBTUPwVDvTGAtwQLzobB0B8EhnR+nzB+BgNVHSMEdzB1gBTUPwVDvTGAtwQLzobB0B8EhnR+n6FTpFEwTzEuMCwGA1UEAwwlSGlnaEJ5dGUvSW50ZWxsaWdlbmNlSHViQGQ0NGE0YmM0Njg5NTEQMA4GA1UECgwHVW5rbm93bjELMAkGA1UEBhMCVVOCCHQQ9KQIlDQdMA0GCSqGSIb3DQEBCwUAA4IBAQCokGZpsVMB9GabiXWGlgC0RmXeKZuk0ZTKKjf0KttX8hrkoGWNey47PouyGSu7WaVgiehSfKC6rtJmjltTXtYC94sk8a3GR1GM/q6eaT76pznhd8ff55o2imUw6ZROIqRAHlw2EUXBKegQ3D58KdMeNB5Pl7Z6C8fPQBM8GLb9ImCjI49/fnacHGqgSYEEo5VXyF1E6ojMBQn1aXsJydziM8yihAQwiB/S+1UWvuLXW73TOQcis2DRX3N+xGDlomJTvGcVaCjCEsk7Mv57FgNKl3U/MmrOd98j0zJvgsMs6rED8lUVZYL7DQURnw/OrRRdzZlv5uu+8BnNhU9W14lS",
+      "encryptKey" : {
+        "type" : "Encrypted",
+        "value" : {
+          "keyId" : "oIqFVEWyRpXE+1JXkyif8A==",
+          "iv" : "g1JIE0cgFA4hPg3a/ihM6g==",
+          "ciphertext" : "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"
+        }
+      }
+    }, {
+      "alias" : "snowflake",
+      "chain" : "MIIFXzCCA0egAwIBAgIUW6Ce1rCuKwXGP6+qyQ8yf25J0twwDQYJKoZIhvcNAQELBQAwPzELMAkGA1UEBhMCVVMxCzAJBgNVBAgMAlBBMRAwDgYDVQQHDAdSZWFkaW5nMREwDwYDVQQKDAhIaWdoQnl0ZTAeFw0yMzEwMTAxOTIxMDFaFw0yNjEwMDkxOTIxMDFaMD8xCzAJBgNVBAYTAlVTMQswCQYDVQQIDAJQQTEQMA4GA1UEBwwHUmVhZGluZzERMA8GA1UECgwISGlnaEJ5dGUwggIiMA0GCSqGSIb3DQEBAQUAA4ICDwAwggIKAoICAQDhJJCz33m8t27GhI0O6iF4OXglhuKC7fCTpHWDUFE1ZFngXMubNh4FhgX4TZqxcNvxFrXCMyl1N5/kRfxOq5a+72Jfw1V61iVNzmq7O7hgkDfNaozdYWE69zPwVkUUvQBvHFvNyF/6hRCqs3MmkrXuoF65XsH/t20bYWs6vJ4QLK8M/9apaPvtV4GDlRsQM41K14CRARHUCblBfhVxBdMZtYQcbWXRTCFKubKu9Iy3AiivCNTA7h09+M/oq5jMDcg0pSWKRoJRWdC82xPmrs3GDb27cNTDRzfv6DmCanqzo+6VjWJudVWuQyeBDvJkDJm3tHd5j+AjywKB+xgJ7g2luQHoaNw/NsIzFY9ogPvRFog+d/4LzG+bDzdr3aNTb1NNXG+1WTZPlVDIM1Yjysa9bKB22kxB4+CRDpKTeRw51vTgpfxbkGT+TpSgTLcit/Q67dSuoYinj891Ni/QsvGGl2HpBxepPuQ+jjGOFw5WhzEllriIeYeqsQBQUPtrh47hhGGwExbl89B0pR65fPZEbyj4JBxJZixWpsx1PakDzNX76zynTrWfFIVs5mBkzOqxYPCLAhZJTXbc509a6c4uxE4r9YzpPj8Q0Bm7ETFRHNbcO9gzC4by9JvVs3RwpREjIXDKd5kUo7TRYQsGZzZsIJhezM16t9M+VQcASsUR6wIDAQABo1MwUTAdBgNVHQ4EFgQUsdVKhq7tZHg5pmOVYvZeqFblFJIwHwYDVR0jBBgwFoAUsdVKhq7tZHg5pmOVYvZeqFblFJIwDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAgEAZlSlpNzWPWtU77vCL/PnhTtTCw9bxQNIY4hIXpHUibgm+nYy3rcewYNO4XODV9nO67fVqxSisYI0J9rIjQcbYQb3zuncOHIYjMw1x9a2QhTmTxGcDaeotEyNi5Iz29t9IsFvjVs8dhd/dkCBLx0qDlv7FBqPds3mbnJnMePFQsRg2CjaZOiaQxotfxxr8DpDZAIvctNUn8limbpJq/LyONA9vC0Cbjjpwazyf+P105nTDlAbtILhMK7rfNJSQPWc0lgkuf4KFuJcRgtnfbKZJ0oudfwrgHMKzyNopZCoM8kUIEphDRGZsKsyMlmWo53jPuf84e+9WCDeNm+b60/1OBfng1Vpad1Iyj8nlWeQAEJxeayPlNpPt+jeGClJGNxfwR+vpjvgK5AJvWOHRfSILhl1C9YtZHnoLG5u3JpY2AM54rMG0xRgn7JCEv3MluIbe6X7rxvk3JV7xS1IHB9vRIYmT+CRvQC9UrUHRJIsiZ2PxzkNWdsl//F0f3y2LczItfeM1uCxY9zPKcNNbPfXkmLoJq863ZILHBo+o4N4c1IXukDicSBdz0vmDnhnfdbBLLBHMq49wIz7Xbgx4unjYG3hBoOMHWI/rpGr2k8I42gd9/p2EypCavPgDjcEOMu9MU6cam67VkzTZuXLUYybDIgfcE5YwRtbV+zGX5crlXE=",
+      "encryptKey" : {
+        "type" : "Encrypted",
+        "value" : {
+          "keyId" : "oIqFVEWyRpXE+1JXkyif8A==",
+          "iv" : "GzQzrlzuRKubzQzBie4cxw==",
+          "ciphertext" : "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"
+        }
+      }
+    } ],
+    "settings" : {
+      "version" : 2,
+      "directories" : { },
+      "api" : {
+        "sessionTimeout" : {
+          "duration" : 8,
+          "units" : "Hours"
+        },
+        "authenticationPreference" : "STAY_LOGGED_IN",
+        "allowedOrigins" : [ ]
+      },
+      "configuration" : {
+        "scheme" : "http",
+        "schemeCertificate" : "ssl-certificate-private-key",
+        "port" : 45245,
+        "centralConfig" : false,
+        "autoSaveIntervalSeconds" : 60,
+        "backupCopies" : 50,
+        "highByteNamespace" : "disabled",
+        "hubName" : ""
+      },
+      "hbMqttBroker" : {
+        "enabled" : true,
+        "allowAnonymous" : true,
+        "endpoints" : [ {
+          "hostname" : "0.0.0.0",
+          "port" : 1885,
+          "useSSL" : false,
+          "certificateKeyAlias" : "",
+          "protocol" : "mqtt.tcp"
+        }, {
+          "hostname" : "0.0.0.0",
+          "port" : 1886,
+          "useSSL" : false,
+          "certificateKeyAlias" : "",
+          "protocol" : "mqtt.ws"
+        } ]
+      },
+      "httpServer" : {
+        "hostname" : "0.0.0.0",
+        "port" : 8885,
+        "useHttps" : false,
+        "schemeCertificate" : "",
+        "allowAnonymous" : false,
+        "authenticationModes" : [ "API_KEY" ]
+      },
+      "serversConfig" : {
+        "i3xServer" : {
+          "enabled" : true
+        },
+        "mcpServer" : {
+          "enabled" : false,
+          "configTools" : "disabled",
+          "toolRefreshPeriod" : {
+            "duration" : 5,
+            "units" : "Minutes"
+          }
+        },
+        "restDataServer" : {
+          "enabled" : true
+        }
+      },
+      "log" : {
+        "debugLogging" : "NONE",
+        "fileSizeMB" : 100,
+        "logAuditEvents" : true
+      },
+      "redundancy" : {
+        "backup" : {
+          "enabled" : false,
+          "primary" : {
+            "uri" : "",
+            "pingIntervalSeconds" : 10,
+            "pingAttempts" : 1,
+            "pingRequestTimeoutSeconds" : 10
+          }
+        }
+      },
+      "expressionEngine" : {
+        "allowExpressionEval" : false,
+        "allowEnvironmentVariables" : false,
+        "expressionEngineTimeoutSeconds" : 10,
+        "hubBindingName" : "hub",
+        "allowExpressionImports" : false
+      },
+      "backup" : {
+        "mode" : "disabled",
+        "cronSchedule" : "0 3 * * *",
+        "repo" : {
+          "type" : "git",
+          "name" : "HubBackup",
+          "uri" : "https://github.com/glenwirth/HighBytePrivate.git",
+          "author" : "Glen Wirth",
+          "email" : "glen.wirth@highbyte.com",
+          "auth" : {
+            "type" : "pass",
+            "username" : "glen.wirth@highbyte.com",
+            "password" : {
+              "type" : "Encrypted",
+              "value" : {
+                "keyId" : "oIqFVEWyRpXE+1JXkyif8A==",
+                "iv" : "W2p1jf74gBHI9fltmloLXQ==",
+                "ciphertext" : "wQDODlQqCm1Bk/XizP+j/8h9u7T7eO0BKUIbcZ8ZX0zmNXEcNDGH/Xx+qApU7c0g"
+              }
+            }
+          }
+        },
+        "branch" : "main",
+        "deployFile" : "intelligencehub-deployment.json"
+      }
+    }
+  },
   "remoteConfig" : {
     "remoteUrl" : "",
     "token" : "",
@@ -5449,6 +5622,5 @@
     },
     "requestTimeoutSeconds" : 5,
     "heartbeatIntervalSeconds" : 10
-  },
-  "identityProviders" : { }
+  }
 }
