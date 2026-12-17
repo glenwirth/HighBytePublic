@@ -3,8 +3,8 @@
     "company" : "HighByte",
     "product" : "IntelligenceHub",
     "version" : "4.6.0",
-    "build" : "2026.11.6.175",
-    "stage" : "Beta"
+    "build" : "2026.12.17.337",
+    "stage" : "Alpha"
   },
   "project" : {
     "version" : 16,
@@ -172,6 +172,26 @@
           } ],
           "modelVersion" : ""
         }
+      }
+    }, {
+      "name" : "Sample_Tags_Properties",
+      "connection" : "HistorialBackfill_Ignition",
+      "type" : "inductive.ignition",
+      "qualifier" : {
+        "type" : "properties",
+        "useReference" : false,
+        "includeNulls" : false,
+        "tagAddresses" : [ "[Sample_Tags]" ]
+      },
+      "cacheLifetime" : {
+        "enabled" : false
+      },
+      "template" : {
+        "type" : "Off"
+      },
+      "referenceMap" : [ ],
+      "parameters" : {
+        "type" : "EmptyParameters"
       }
     }, {
       "name" : "Sample_UDTs",
@@ -527,6 +547,9 @@
   "network" : {
     "version" : 0,
     "groups" : [ {
+      "name" : "TEst",
+      "token" : "5NxhJXaoyEKSrw6v8BQftDlfjxygCkiw"
+    }, {
       "name" : "r6r7",
       "token" : "5NxhJXaoyEKSrw6v8BQftDlfjxygCkiw"
     } ],
@@ -543,7 +566,9 @@
     "name" : "",
     "features" : {
       "centralConfig" : true,
-      "centralData" : false
+      "centralData" : false,
+      "centralMCPConfigTools" : false,
+      "centralMCPDataTools" : false
     },
     "requestTimeoutSeconds" : 5,
     "heartbeatIntervalSeconds" : 10
