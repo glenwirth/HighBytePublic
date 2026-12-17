@@ -2,15 +2,15 @@
   "productInfo" : {
     "company" : "HighByte",
     "product" : "IntelligenceHub",
-    "version" : "4.5.5",
-    "build" : "2026.11.3.3",
-    "stage" : "Release"
+    "version" : "4.6.0",
+    "build" : "2026.12.17.337",
+    "stage" : "Alpha"
   },
   "project" : {
-    "version" : 15,
+    "version" : 16,
     "connections" : [ {
       "name" : "ProductionLine_MQTT",
-      "uri" : "mqtt://localhost:1885",
+      "type" : "mqtt",
       "tags" : [ "ProductionLine" ],
       "writes" : {
         "flattenModeledValues" : false
@@ -42,11 +42,13 @@
         "inputDiscovery" : "#",
         "maxInflight" : 1000,
         "mcpEnabled" : "disabled",
-        "maxMessagesReceived" : 0
+        "maxMessagesReceived" : 0,
+        "host" : "localhost",
+        "port" : "1885"
       }
     }, {
       "name" : "ProductionLine_OPC_UA",
-      "uri" : "opc.tcp://52.10.6.4:49320",
+      "type" : "opc.tcp",
       "tags" : [ "ProductionLine" ],
       "writes" : {
         "flattenModeledValues" : false
@@ -85,7 +87,10 @@
         "certificateKeyPair" : "app-certificate-private-key",
         "sessionName" : "",
         "identifierMode" : "NodeId",
-        "mcpEnabled" : "disabled"
+        "mcpEnabled" : "disabled",
+        "host" : "52.10.6.4",
+        "port" : "49320",
+        "path" : ""
       }
     } ],
     "conditions" : [ ],
@@ -107,9 +112,9 @@
           "duration" : 1,
           "units" : "Hours"
         },
-        "ignoreBadQuality" : false,
+        "ignoreBadQuality" : true,
         "browseVariableNodes" : false,
-        "isComplex" : false
+        "isComplex" : true
       },
       "cacheLifetime" : {
         "enabled" : false
@@ -138,12 +143,39 @@
           }
         }, {
           "attributeType" : "Internal",
+          "name" : "Hub",
+          "nullable" : false,
+          "required" : false,
+          "array" : false,
+          "internalType" : {
+            "variant" : "String"
+          }
+        }, {
+          "attributeType" : "Internal",
+          "name" : "Version",
+          "nullable" : false,
+          "required" : false,
+          "array" : false,
+          "internalType" : {
+            "variant" : "String"
+          }
+        }, {
+          "attributeType" : "Internal",
           "name" : "Temperature",
           "nullable" : false,
           "required" : false,
           "array" : false,
           "internalType" : {
             "variant" : "Int64"
+          }
+        }, {
+          "attributeType" : "Internal",
+          "name" : "TemperatureTimestamp",
+          "nullable" : false,
+          "required" : false,
+          "array" : false,
+          "internalType" : {
+            "variant" : "DateTime"
           }
         }, {
           "attributeType" : "Internal",
@@ -156,12 +188,30 @@
           }
         }, {
           "attributeType" : "Internal",
+          "name" : "HumidityTimestamp",
+          "nullable" : false,
+          "required" : false,
+          "array" : false,
+          "internalType" : {
+            "variant" : "DateTime"
+          }
+        }, {
+          "attributeType" : "Internal",
           "name" : "Pressure",
           "nullable" : false,
           "required" : false,
           "array" : false,
           "internalType" : {
             "variant" : "Real64"
+          }
+        }, {
+          "attributeType" : "Internal",
+          "name" : "PressureTimestamp",
+          "nullable" : false,
+          "required" : false,
+          "array" : false,
+          "internalType" : {
+            "variant" : "DateTime"
           }
         } ],
         "modelVersion" : ""
@@ -173,6 +223,42 @@
       "tags" : [ "ProductionLine" ],
       "inputStages" : [ "IsEventTrigger" ],
       "stages" : [ {
+        "name" : "ObjectToArray",
+        "display" : {
+          "position" : {
+            "x" : 690,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".JSONataTransformConfig",
+          "transformExpression" : "$spread(event.value)"
+        },
+        "outputs" : [ "JustPLCs" ]
+      }, {
+        "name" : "IsEventTrigger",
+        "display" : {
+          "position" : {
+            "x" : 240,
+            "y" : 0
+          }
+        },
+        "description" : "",
+        "config" : {
+          "type" : ".SwitchConfig",
+          "switchCases" : [ {
+            "expression" : "return Boolean(event.metadata.triggerName === \"EventTrigger\")",
+            "outputs" : [ "ObjectToArray" ],
+            "description" : "Value Is True"
+          }, {
+            "expression" : "return true",
+            "outputs" : [ ],
+            "description" : "Default"
+          } ]
+        },
+        "outputs" : [ ]
+      }, {
         "name" : "JustPLCs",
         "display" : {
           "position" : {
@@ -211,20 +297,6 @@
         },
         "outputs" : [ ]
       }, {
-        "name" : "ObjectToArray",
-        "display" : {
-          "position" : {
-            "x" : 690,
-            "y" : 0
-          }
-        },
-        "description" : "",
-        "config" : {
-          "type" : ".JSONataTransformConfig",
-          "transformExpression" : "$spread(event.value)"
-        },
-        "outputs" : [ "JustPLCs" ]
-      }, {
         "name" : "PLCData",
         "display" : {
           "position" : {
@@ -248,49 +320,57 @@
               "expression" : "return Object.keys(event.value)[0]"
             }
           }, {
+            "name" : "Hub",
+            "expression" : {
+              "type" : "JavaScript",
+              "expression" : "return System.Environment.PUBLIC_HUBName;"
+            }
+          }, {
+            "name" : "Version",
+            "expression" : {
+              "type" : "JavaScript",
+              "expression" : "return \"4.6.0\";"
+            }
+          }, {
             "name" : "Temperature",
             "expression" : {
               "type" : "JavaScript",
-              "expression" : "return Object.values(event.value)[0].Temperature;"
+              "expression" : "return Object.values(event.value)[0].Temperature.value;"
+            }
+          }, {
+            "name" : "TemperatureTimestamp",
+            "expression" : {
+              "type" : "JavaScript",
+              "expression" : "return Object.values(event.value)[0].Temperature._tagTimestamp;"
             }
           }, {
             "name" : "Humidity",
             "expression" : {
               "type" : "JavaScript",
-              "expression" : "return Object.values(event.value)[0].Humidity;"
+              "expression" : "return Object.values(event.value)[0].Humidity.value;"
+            }
+          }, {
+            "name" : "HumidityTimestamp",
+            "expression" : {
+              "type" : "JavaScript",
+              "expression" : "return Object.values(event.value)[0].Humidity._tagTimestamp;"
             }
           }, {
             "name" : "Pressure",
             "expression" : {
               "type" : "JavaScript",
-              "expression" : "return Object.values(event.value)[0].Pressure;"
+              "expression" : "return Object.values(event.value)[0].Pressure.value;"
+            }
+          }, {
+            "name" : "PressureTimestamp",
+            "expression" : {
+              "type" : "JavaScript",
+              "expression" : "return Object.values(event.value)[0].Pressure._tagTimestamp;"
             }
           } ],
           "expandArray" : false
         },
         "outputs" : [ "MQTT" ]
-      }, {
-        "name" : "IsEventTrigger",
-        "display" : {
-          "position" : {
-            "x" : 240,
-            "y" : 0
-          }
-        },
-        "description" : "",
-        "config" : {
-          "type" : ".SwitchConfig",
-          "switchCases" : [ {
-            "expression" : "return Boolean(event.metadata.triggerName === \"EventTrigger\")",
-            "outputs" : [ "ObjectToArray" ],
-            "description" : "Value Is True"
-          }, {
-            "expression" : "return true",
-            "outputs" : [ "Delay2Seconds" ],
-            "description" : "Default"
-          } ]
-        },
-        "outputs" : [ ]
       }, {
         "name" : "Return",
         "display" : {
@@ -329,59 +409,24 @@
             "topic" : "Site1/ProductionLine/{{event.value.PLC}}",
             "qos" : 0,
             "namedRoot" : false,
-            "retained" : true,
+            "retained" : false,
+            "filterList" : [ "_model", "_timestamp", "PLC" ],
             "breakupArrays" : false,
-            "type" : "Tag",
-            "filterList" : [ "_model", "_timestamp", "PLC" ]
+            "payloadType" : "json"
           },
           "qualifierExpression" : "",
           "writeReturn" : "completion"
         },
         "outputs" : [ "Return" ]
-      }, {
-        "name" : "Delay2Seconds",
-        "display" : {
-          "position" : {
-            "x" : 680,
-            "y" : 171
-          }
-        },
-        "description" : "",
-        "config" : {
-          "type" : ".DelayConfig",
-          "delay" : {
-            "duration" : 2,
-            "units" : "Seconds"
-          }
-        },
-        "outputs" : [ ]
       } ],
-      "trackActivity" : true,
+      "trackActivity" : false,
       "queueSize" : 10000,
       "triggers" : [ {
-        "name" : "PolledTrigger",
-        "display" : {
-          "position" : {
-            "x" : -446,
-            "y" : 161
-          }
-        },
-        "description" : "",
-        "config" : {
-          "type" : ".TriggerPolled",
-          "enabled" : false,
-          "interval" : {
-            "duration" : 1,
-            "units" : "Seconds"
-          },
-          "mode" : "continuous"
-        }
-      }, {
         "name" : "EventTrigger",
         "display" : {
           "position" : {
-            "x" : -448,
-            "y" : -40
+            "x" : -450,
+            "y" : 0
           }
         },
         "description" : "",
@@ -395,7 +440,7 @@
             "params" : { },
             "connectionName" : "ProductionLine_OPC_UA"
           },
-          "outputMode" : "COMPRESSED"
+          "outputMode" : "ALL"
         }
       } ],
       "errorHandler" : {
@@ -416,6 +461,12 @@
         "writePipeline" : {
           "type" : "Empty"
         }
+      },
+      "mcp" : {
+        "tools" : [ ]
+      },
+      "rest" : {
+        "endpoints" : [ ]
       }
     }
   },
@@ -424,8 +475,15 @@
     "groups" : [ {
       "name" : "TEst",
       "token" : "5NxhJXaoyEKSrw6v8BQftDlfjxygCkiw"
+    }, {
+      "name" : "r6r7",
+      "token" : "5NxhJXaoyEKSrw6v8BQftDlfjxygCkiw"
     } ],
-    "hubs" : [ ]
+    "hubs" : [ {
+      "name" : "r6",
+      "clientId" : "90235ef5-cfef-4173-bd50-ed73ae0f2a34",
+      "networkGroup" : "r6r7"
+    } ]
   },
   "remoteConfig" : {
     "remoteUrl" : "",
@@ -434,7 +492,9 @@
     "name" : "",
     "features" : {
       "centralConfig" : true,
-      "centralData" : false
+      "centralData" : false,
+      "centralMCPConfigTools" : false,
+      "centralMCPDataTools" : false
     },
     "requestTimeoutSeconds" : 5,
     "heartbeatIntervalSeconds" : 10
