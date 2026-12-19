@@ -793,97 +793,6 @@
         "type" : "default"
       }
     }, {
-      "name" : "PopulateLocationsIntoLookupMap",
-      "tags" : [ "i3XLocationTracker" ],
-      "inputStages" : [ "ReadAllLocations" ],
-      "stages" : [ {
-        "name" : "GetCache",
-        "display" : {
-          "position" : {
-            "x" : 690,
-            "y" : 67
-          }
-        },
-        "description" : "",
-        "config" : {
-          "type" : ".JavaScriptTransformConfig",
-          "transformExpression" : "let cache = state.pipeline.get(\"Cache\");\r\nstage.setValue(cache);"
-        },
-        "outputs" : [ "Return" ]
-      }, {
-        "name" : "Return",
-        "display" : {
-          "position" : {
-            "x" : 1140,
-            "y" : 0
-          }
-        },
-        "description" : "",
-        "config" : {
-          "type" : ".ReturnConfig"
-        },
-        "outputs" : [ ]
-      }, {
-        "name" : "SetCache",
-        "display" : {
-          "position" : {
-            "x" : 690,
-            "y" : -67
-          }
-        },
-        "description" : "",
-        "config" : {
-          "type" : ".JavaScriptTransformConfig",
-          "transformExpression" : "state.pipeline.set(\"Cache\", event.value);\r\nstage.setValue(event.value);"
-        },
-        "outputs" : [ "Return" ]
-      }, {
-        "name" : "ReadAllLocations",
-        "display" : {
-          "position" : {
-            "x" : 240,
-            "y" : 0
-          }
-        },
-        "description" : "",
-        "config" : {
-          "type" : ".ReadConfig",
-          "failureOutputs" : [ "GetCache" ],
-          "reference" : {
-            "type" : "Input",
-            "name" : "LocationsAll",
-            "path" : "",
-            "params" : { },
-            "connectionName" : "Locations_SQLite"
-          },
-          "handleGoodNoData" : false,
-          "goodNoDataOutputs" : [ ]
-        },
-        "outputs" : [ "SetCache" ]
-      } ],
-      "trackActivity" : false,
-      "queueSize" : 10000,
-      "triggers" : [ {
-        "name" : "CallableTrigger",
-        "display" : {
-          "position" : {
-            "x" : -450,
-            "y" : 0
-          }
-        },
-        "description" : "",
-        "config" : {
-          "type" : ".TriggerCallable",
-          "enabled" : true,
-          "parameters" : {
-            "type" : "EmptyParameters"
-          }
-        }
-      } ],
-      "errorHandler" : {
-        "type" : "default"
-      }
-    }, {
       "name" : "Site1AMR1",
       "tags" : [ "i3XLocationTracker" ],
       "inputStages" : [ "setMetadata" ],
@@ -5778,17 +5687,17 @@
           "enabled" : true
         },
         "mcpServer" : {
-          "enabled" : false,
-          "configTools" : "disabled",
+          "enabled" : true,
+          "configTools" : "enabled",
           "toolRefreshPeriod" : {
             "duration" : 5,
             "units" : "Minutes"
           },
-          "auditToolCalls" : false
+          "auditToolCalls" : true
         },
         "restDataServer" : {
           "enabled" : true,
-          "auditEndpointCalls" : false
+          "auditEndpointCalls" : true
         }
       },
       "log" : {
