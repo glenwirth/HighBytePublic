@@ -5571,14 +5571,7 @@
     "hubs" : [ ]
   },
   "accessControl" : {
-    "apiKeys" : [ {
-      "friendlyName" : "i3X",
-      "expiration" : 1829087999000,
-      "version" : 1,
-      "algorithm" : "SHA-256",
-      "user" : "administrator",
-      "hash" : "ntv0YOmOiZ5tb3ShJTgHOYPte0CYUSY1/n9JPcmzprI="
-    } ],
+    "apiKeys" : [ ],
     "version" : 0,
     "roles" : [ {
       "name" : "admin",
