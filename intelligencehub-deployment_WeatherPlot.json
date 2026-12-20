@@ -80,7 +80,7 @@
     } ],
     "conditions" : [ ],
     "inputs" : [ {
-      "name" : "Forecast",
+      "name" : "Topic",
       "connection" : "Weather_MQTT",
       "type" : "mqtt",
       "qualifier" : {
@@ -379,57 +379,6 @@
         } ],
         "modelVersion" : ""
       }, {
-        "name" : "WeatherForecast",
-        "description" : "Created from forecast JSON.",
-        "tags" : [ "WeatherPlot" ],
-        "attributes" : [ {
-          "attributeType" : "Internal",
-          "name" : "Time",
-          "nullable" : false,
-          "required" : false,
-          "array" : false,
-          "internalType" : {
-            "variant" : "String"
-          }
-        }, {
-          "attributeType" : "Internal",
-          "name" : "Temperature",
-          "nullable" : false,
-          "required" : false,
-          "array" : false,
-          "internalType" : {
-            "variant" : "Int64"
-          }
-        }, {
-          "attributeType" : "Internal",
-          "name" : "WindSpeed",
-          "nullable" : false,
-          "required" : false,
-          "array" : false,
-          "internalType" : {
-            "variant" : "String"
-          }
-        }, {
-          "attributeType" : "Internal",
-          "name" : "WindDirection",
-          "nullable" : false,
-          "required" : false,
-          "array" : false,
-          "internalType" : {
-            "variant" : "String"
-          }
-        }, {
-          "attributeType" : "Internal",
-          "name" : "Forecast",
-          "nullable" : false,
-          "required" : false,
-          "array" : false,
-          "internalType" : {
-            "variant" : "String"
-          }
-        } ],
-        "modelVersion" : ""
-      }, {
         "name" : "WeatherPeriod",
         "tags" : [ "WeatherPlot" ],
         "attributes" : [ {
@@ -499,9 +448,9 @@
               "name" : "Topic",
               "path" : ".CurrentWeather.Time",
               "params" : {
-                "Topic" : "Weather/{{this.Location}}"
+                "Location" : "{{this.Location}}"
               },
-              "connectionName" : "i3XLocationTracker_MQTT"
+              "connectionName" : "Weather_MQTT"
             }
           }
         }, {
@@ -513,9 +462,9 @@
               "name" : "Topic",
               "path" : ".CurrentWeather.Temperature",
               "params" : {
-                "Topic" : "Weather/{{this.Location}}"
+                "Location" : "{{this.Location}}"
               },
-              "connectionName" : "i3XLocationTracker_MQTT"
+              "connectionName" : "Weather_MQTT"
             }
           }
         }, {
@@ -527,9 +476,9 @@
               "name" : "Topic",
               "path" : ".CurrentWeather.WindSpeed",
               "params" : {
-                "Topic" : "Weather/{{this.Location}}"
+                "Location" : "{{this.Location}}"
               },
-              "connectionName" : "i3XLocationTracker_MQTT"
+              "connectionName" : "Weather_MQTT"
             }
           }
         }, {
@@ -541,9 +490,9 @@
               "name" : "Topic",
               "path" : ".CurrentWeather.WindDirection",
               "params" : {
-                "Topic" : "Weather/{{this.Location}}"
+                "Location" : "{{this.Location}}"
               },
-              "connectionName" : "i3XLocationTracker_MQTT"
+              "connectionName" : "Weather_MQTT"
             }
           }
         }, {
@@ -555,9 +504,9 @@
               "name" : "Topic",
               "path" : ".CurrentWeather.Forecast",
               "params" : {
-                "Topic" : "Weather/{{this.Location}}"
+                "Location" : "{{this.Location}}"
               },
-              "connectionName" : "i3XLocationTracker_MQTT"
+              "connectionName" : "Weather_MQTT"
             }
           }
         } ],
@@ -572,7 +521,6 @@
               "nullable" : false,
               "required" : false,
               "array" : false,
-              "defaultValue" : "Boston",
               "internalType" : {
                 "variant" : "String"
               }
@@ -597,11 +545,11 @@
             "reference" : {
               "type" : "Input",
               "name" : "Topic",
-              "path" : ".WeatherForecast[]",
+              "path" : ".WeatherForecast",
               "params" : {
-                "Topic" : "Weather/{{this.Location}}"
+                "Location" : "{{this.Location}}"
               },
-              "connectionName" : "i3XLocationTracker_MQTT"
+              "connectionName" : "Weather_MQTT"
             }
           },
           "attributes" : [ {
@@ -609,13 +557,7 @@
             "expression" : {
               "type" : "Reference",
               "reference" : {
-                "type" : "Input",
-                "name" : "Topic",
-                "path" : ".WeatherForecast[0].Time",
-                "params" : {
-                  "Topic" : null
-                },
-                "connectionName" : "i3XLocationTracker_MQTT"
+                "type" : "Empty"
               }
             }
           }, {
@@ -623,13 +565,7 @@
             "expression" : {
               "type" : "Reference",
               "reference" : {
-                "type" : "Input",
-                "name" : "Topic",
-                "path" : ".WeatherForecast[0].Temperature",
-                "params" : {
-                  "Topic" : null
-                },
-                "connectionName" : "i3XLocationTracker_MQTT"
+                "type" : "Empty"
               }
             }
           }, {
@@ -637,13 +573,7 @@
             "expression" : {
               "type" : "Reference",
               "reference" : {
-                "type" : "Input",
-                "name" : "Topic",
-                "path" : ".WeatherForecast[0].WindSpeed",
-                "params" : {
-                  "Topic" : null
-                },
-                "connectionName" : "i3XLocationTracker_MQTT"
+                "type" : "Empty"
               }
             }
           }, {
@@ -651,13 +581,7 @@
             "expression" : {
               "type" : "Reference",
               "reference" : {
-                "type" : "Input",
-                "name" : "Topic",
-                "path" : ".WeatherForecast[0].WindDirection",
-                "params" : {
-                  "Topic" : null
-                },
-                "connectionName" : "i3XLocationTracker_MQTT"
+                "type" : "Empty"
               }
             }
           }, {
@@ -665,13 +589,7 @@
             "expression" : {
               "type" : "Reference",
               "reference" : {
-                "type" : "Input",
-                "name" : "Topic",
-                "path" : ".WeatherForecast[0].Forecast",
-                "params" : {
-                  "Topic" : null
-                },
-                "connectionName" : "i3XLocationTracker_MQTT"
+                "type" : "Empty"
               }
             }
           } ]
@@ -687,7 +605,6 @@
               "nullable" : false,
               "required" : false,
               "array" : false,
-              "defaultValue" : "Boston",
               "internalType" : {
                 "variant" : "String"
               }
