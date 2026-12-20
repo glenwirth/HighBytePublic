@@ -1554,8 +1554,6 @@
       }
     } ],
     "tags" : [ {
-      "name" : "i3X"
-    }, {
       "name" : "i3XLocationTracker"
     } ],
     "functions" : [ ],
