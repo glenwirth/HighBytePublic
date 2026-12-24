@@ -2,15 +2,15 @@
   "productInfo" : {
     "company" : "HighByte",
     "product" : "IntelligenceHub",
-    "version" : "development.build",
-    "build" : "Not Set",
-    "stage" : "Dev"
+    "version" : "4.6.0",
+    "build" : "2026.12.17.343",
+    "stage" : "Release"
   },
   "project" : {
-    "version" : 15,
+    "version" : 16,
     "connections" : [ {
       "name" : "NOAA_RestAPI",
-      "uri" : "rest.client://Weather",
+      "type" : "rest.client",
       "tags" : [ "WeatherToTRMNL" ],
       "writes" : {
         "flattenModeledValues" : false
@@ -41,7 +41,7 @@
       }
     }, {
       "name" : "TRMNL_RestAPI",
-      "uri" : "rest.client://Weather",
+      "type" : "rest.client",
       "tags" : [ "WeatherToTRMNL" ],
       "writes" : {
         "flattenModeledValues" : false
@@ -713,7 +713,7 @@
           "eventPath" : "",
           "connectionType" : "rest.client",
           "qualifier" : {
-            "endpointURL" : "/api/custom_plugins/eaaa779a-36f9-422a-8913-a6f9acb3371f",
+            "endpointURL" : "/api/custom_plugins/8a242671-5c84-41d6-aa05-0be4a01bf0a7",
             "method" : "POST",
             "bodyType" : "defaultjson",
             "breakupArrays" : false
@@ -846,7 +846,7 @@
         },
         "outputs" : [ ]
       } ],
-      "trackActivity" : true,
+      "trackActivity" : false,
       "queueSize" : 10000,
       "triggers" : [ {
         "name" : "NamespaceTrigger",
@@ -861,7 +861,7 @@
           "type" : ".TriggerNamespace",
           "enabled" : true,
           "query" : {
-            "from" : [ "Weather.Portland.Forecast.**" ],
+            "from" : [ "Weather.Portland.Forecast" ],
             "where" : "",
             "select" : {
               "what" : [ "value" ],
@@ -998,7 +998,7 @@
           "eventPath" : "",
           "connectionType" : "rest.client",
           "qualifier" : {
-            "endpointURL" : "/api/custom_plugins/3ce868e6-d6f1-4854-a167-75f177dd504d",
+            "endpointURL" : "/api/custom_plugins/a33d415e-ddbb-405a-87d6-1b4b9498d61a",
             "method" : "POST",
             "bodyType" : "defaultjson",
             "breakupArrays" : false
@@ -1683,41 +1683,33 @@
         },
         "outputs" : [ "ReturnWindSpeed" ]
       } ],
-      "trackActivity" : true,
+      "trackActivity" : false,
       "queueSize" : 10000,
       "triggers" : [ {
-        "name" : "CronTrigger",
+        "name" : "NamespaceTrigger",
         "display" : {
           "position" : {
-            "x" : -450,
-            "y" : 67
+            "x" : -425,
+            "y" : 0
           }
         },
         "description" : "",
         "config" : {
-          "type" : ".TriggerCron",
+          "type" : ".TriggerNamespace",
           "enabled" : true,
-          "logging" : "off",
-          "schedule" : "0 */1 * * *",
-          "timezone" : "local"
-        }
-      }, {
-        "name" : "PolledTrigger",
-        "display" : {
-          "position" : {
-            "x" : -450,
-            "y" : -67
-          }
-        },
-        "description" : "",
-        "config" : {
-          "type" : ".TriggerPolled",
-          "enabled" : true,
-          "interval" : {
-            "duration" : 1,
-            "units" : "Days"
+          "query" : {
+            "from" : [ "Weather.Portland.Forecast" ],
+            "where" : "",
+            "select" : {
+              "what" : [ "value" ],
+              "as" : "List",
+              "delim" : "."
+            }
           },
-          "mode" : "interval"
+          "pollInterval" : {
+            "duration" : 1,
+            "units" : "Seconds"
+          }
         }
       } ],
       "errorHandler" : {
@@ -1738,12 +1730,43 @@
         "writePipeline" : {
           "type" : "Empty"
         }
+      },
+      "mcp" : {
+        "tools" : [ ]
+      },
+      "rest" : {
+        "endpoints" : [ ]
       }
     }
   },
   "network" : {
     "version" : 0,
-    "groups" : [ ],
-    "hubs" : [ ]
-  }
+    "groups" : [ {
+      "name" : "TEst",
+      "token" : "5NxhJXaoyEKSrw6v8BQftDlfjxygCkiw"
+    }, {
+      "name" : "r6r7",
+      "token" : "5NxhJXaoyEKSrw6v8BQftDlfjxygCkiw"
+    } ],
+    "hubs" : [ {
+      "name" : "r6",
+      "clientId" : "90235ef5-cfef-4173-bd50-ed73ae0f2a34",
+      "networkGroup" : "r6r7"
+    } ]
+  },
+  "remoteConfig" : {
+    "remoteUrl" : "",
+    "token" : "",
+    "clientId" : "f2eba9c2-c76e-4a35-a630-792551bbb071",
+    "name" : "",
+    "features" : {
+      "centralConfig" : true,
+      "centralData" : false,
+      "centralMCPConfigTools" : false,
+      "centralMCPDataTools" : false
+    },
+    "requestTimeoutSeconds" : 5,
+    "heartbeatIntervalSeconds" : 10
+  },
+  "identityProviders" : { }
 }
